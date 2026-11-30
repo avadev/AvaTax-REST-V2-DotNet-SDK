@@ -175,6 +175,11 @@ namespace Avalara.AvaTax.RestClient
         public TaxOverrideModel taxOverride { get; set; }
 
         /// <summary>
+        /// 
+        /// </summary>
+        public TaxReconciliationModel taxReconciliation { get; set; }
+
+        /// <summary>
         /// The three-character ISO 4217 currency code representing the ‘invoice currency’ (the currency the transaction was invoiced in). 
         /// If this is different than the currency the tax liability needs to be reported in, you’ll also need to provide the 
         /// `exchangeRateCurrencyCode` and the `exchangeRate` for conversion to the reporting country.

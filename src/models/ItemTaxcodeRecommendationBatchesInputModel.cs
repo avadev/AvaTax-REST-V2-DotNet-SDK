@@ -23,9 +23,9 @@ namespace Avalara.AvaTax.RestClient
     public class ItemTaxcodeRecommendationBatchesInputModel
     {
         /// <summary>
-        /// The unique ID of the item this recommendation request correlates to.
-        /// Optional for most callers; required per item when the request is sent with
-        /// the X-Avalara-Client: AVATAXUI header (recommendations are then persisted for that item).
+        /// The primary key of an existing item within this company.
+        /// Required when X-Avalara-Client is AVATAXUI (case-insensitive; only the portion before the first semicolon is evaluated);
+        /// optional and ignored for all other callers. When provided by an AVATAXUI caller, the recommendation is persisted against the item.
         /// </summary>
         public Int64? itemId { get; set; }
 

@@ -136,6 +136,12 @@ namespace Avalara.AvaTax.RestClient
         public String region { get; set; }
 
         /// <summary>
+        /// ISO 3166 code of the region, as recorded by CertCapture for the region in the `region` field.
+        /// This value is set automatically and cannot be specified when creating or updating a customer.
+        /// </summary>
+        public String isoCode { get; set; }
+
+        /// <summary>
         /// True if this customer record is specifically used for bill-to purposes.
         /// </summary>
         public Boolean? isBill { get; set; }

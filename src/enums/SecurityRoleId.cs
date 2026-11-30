@@ -205,5 +205,10 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         AvaTaxOnlyUserAdmin = 36,
 
+        /// <summary>
+        /// CustomRole
+        /// </summary>
+        CustomRole = 38,
+
     }
 }

@@ -23,8 +23,7 @@ namespace Avalara.AvaTax.RestClient
     public class ItemTaxcodeRecommendationBatchesOutputModel
     {
         /// <summary>
-        /// The unique ID of the item this recommendation correlates to. Echoed back from the
-        /// request when supplied; correlation was previously purely positional.
+        /// The itemId supplied on the request item, echoed back; null when not supplied.
         /// </summary>
         public Int64? itemId { get; set; }
 
@@ -54,17 +53,20 @@ namespace Avalara.AvaTax.RestClient
         public String summary { get; set; }
 
         /// <summary>
-        /// The overall data quality label for the item (for example: "GOOD", "FAIR"). Populated for all callers.
+        /// The data quality label for the input supplied for this item (for example: "FAIR").
+        /// The value is determined by the classification service; new values may be added at any time, so clients must handle values they do not recognize.
+        /// Returned for every client and thinking mode whenever data-quality information is available for the item.
         /// </summary>
         public String dqLabel { get; set; }
 
         /// <summary>
-        /// The list of data quality issues detected for the item. Populated for all callers.
+        /// The data quality issues for the input supplied for this item.
+        /// Returned for every client and thinking mode whenever data-quality information is available for the item.
         /// </summary>
         public List<DataQualityIssueModel> dqIssues { get; set; }
 
         /// <summary>
-        /// The timestamp when this recommendation response was generated. Populated for all callers.
+        /// The timestamp when this recommendation response was generated.
         /// </summary>
         public DateTime? modifiedDate { get; set; }
 

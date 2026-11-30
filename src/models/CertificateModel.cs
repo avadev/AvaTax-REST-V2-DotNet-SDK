@@ -235,6 +235,26 @@ namespace Avalara.AvaTax.RestClient
         public List<CustomFieldModel> customFields { get; set; }
 
         /// <summary>
+        /// The product exemption categories this certificate is limited to. When this list is not empty,
+        /// the certificate is only exempt for transaction lines whose tax code belongs to one of these
+        /// categories. An empty list means the certificate is not limited to any category.
+        ///  
+        /// You can fetch this data by specifying `$include=product_exemptions` when calling a certificate fetch API.
+        /// The categories defined for a company can be listed with the `ListCertificateProductExemptionCategories` API.
+        ///  
+        /// On create / update, identify each category by its exact `name` (`taxCodes` is ignored);
+        /// each category applies all of its tax codes:
+        ///  
+        /// * Omitted or `null` - no change; on update the existing categories are kept.
+        /// * `[]` - the certificate is not limited to any category; on update all categories are removed.
+        /// * A list - the certificate is limited to exactly these categories; on update they replace the existing ones.
+        ///  
+        /// Unknown names are rejected. Requires the company's "Use exempt product categories" setting
+        /// in the exemption certificate management portal.
+        /// </summary>
+        public List<CertificateProductExemptionCategoryModel> productExemptionCategories { get; set; }
+
+        /// <summary>
         /// The unique ID number of current AvaTax Exemption Certificate that refers this certificate.
         /// </summary>
         public Int32? ecmsId { get; set; }

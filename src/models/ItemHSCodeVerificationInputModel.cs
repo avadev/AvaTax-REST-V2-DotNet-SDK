@@ -37,6 +37,12 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         public String hsCode { get; set; }
 
+        /// <summary>
+        /// Verifies the HS code against the Schedule B / HTSB (export) code set instead of
+        /// the default HTS (import) code set. Only country = 'US' is supported when isExport is true.
+        /// </summary>
+        public Boolean? isExport { get; set; }
+
 
         /// <summary>
         /// Convert this object to a JSON string of itself

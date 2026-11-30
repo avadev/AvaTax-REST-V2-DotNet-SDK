@@ -48,6 +48,11 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         public List<CustomSecurityRolePermissionDto> permissions { get; set; }
 
+        /// <summary>
+        /// Total number of permissions matching `$filter`, before `$top` and `$skip` are applied
+        /// </summary>
+        public Int32? permissionsCount { get; set; }
+
 
         /// <summary>
         /// Convert this object to a JSON string of itself

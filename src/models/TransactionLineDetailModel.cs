@@ -328,16 +328,53 @@ namespace Avalara.AvaTax.RestClient
         public String vatCode { get; set; }
 
         /// <summary>
+        /// The gross sales (line) amount for this detail in the reporting currency.
+        /// </summary>
+        public Decimal? reportingLineAmount { get; set; }
+
+        /// <summary>
+        /// The recoverable VAT amount for this detail in the reporting currency.
+        /// </summary>
+        public Decimal? reportingRecoverableAmount { get; set; }
+
+        /// <summary>
+        /// The non-recoverable VAT amount for this detail in the reporting currency.
+        /// </summary>
+        public Decimal? reportingNonrecoverableAmount { get; set; }
+
+        /// <summary>
+        /// The exchange rate used to convert this detail to the reporting currency, as distinct
+        /// from the transaction-level exchangeRate, which only reflects customer input.
+        /// </summary>
+        public Decimal? exchangeRateUsed { get; set; }
+
+        /// <summary>
+        /// The effective date of the exchange rate used for this detail.
+        /// </summary>
+        public DateTime? exchangeRateEffDateUsed { get; set; }
+
+        /// <summary>
+        /// The currency code of the exchange rate used for this detail.
+        /// </summary>
+        public String exchangeRateCurrencyCodeUsed { get; set; }
+
+        /// <summary>
+        /// The provider of the exchange rate used for this detail (an ERS provider code, or
+        /// "Custom" when the customer supplied the rate).
+        /// </summary>
+        public String exchangeRateProvider { get; set; }
+
+        /// <summary>
         /// Custom user-defined fields assigned to this tax detail.
         /// </summary>
         public List<TransactionLineDetailUserDefinedFieldModel> userDefinedFields { get; set; }
 
         /// <summary>
-        /// Contains granular duty details as a list of key-value pairs.
-        /// This field provides additional detailed information about duty calculations
-        /// specific to TCS (Tax Calculation Service) operations.
+        /// Granular duty detail breakup containing dynamic string key-value pairs from TCS landed-cost quoting.
+        /// Each dictionary may include any keys returned by Global Compliance (for example
+        /// `description`, `rate`, `value`) and may gain new keys without an API version change.
         /// </summary>
-        public List<object> granularDutyDetails { get; set; }
+        public List<GranularDutyDetailModel> granularDutyDetails { get; set; }
 
 
         /// <summary>
