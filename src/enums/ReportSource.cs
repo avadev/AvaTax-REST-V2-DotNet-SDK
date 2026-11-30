@@ -65,5 +65,10 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         DOCUMENT = 8,
 
+        /// <summary>
+        /// committed document lines exported to the SVR (VAT) platform
+        /// </summary>
+        SVREXPORT = 9,
+
     }
 }

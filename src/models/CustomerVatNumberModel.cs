@@ -53,7 +53,7 @@ namespace Avalara.AvaTax.RestClient
         public Int32? vatNumberStatus { get; set; }
 
         /// <summary>
-        /// Registered business name from the validation service (VIES for EU/NI, ABR for Australia)
+        /// Registered business name from the validation service (VIES for EU/NI, ABR for Australia, GSTIN for India, Israel Tax Authority for Israel)
         /// </summary>
         public String registeredBusinessName { get; set; }
 
@@ -68,7 +68,7 @@ namespace Avalara.AvaTax.RestClient
         public DateTime? validationDate { get; set; }
 
         /// <summary>
-        /// Validation scheme: 'VIES' for EU/NI VAT, 'ABN' for Australia.
+        /// Validation scheme: 'VIES' for EU/NI VAT, 'ABN' for Australia, 'GSTIN' for India, 'ITA' for Israel.
         /// </summary>
         public String validationSource { get; set; }
 

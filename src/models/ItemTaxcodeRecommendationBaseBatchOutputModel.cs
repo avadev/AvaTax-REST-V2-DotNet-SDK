@@ -28,7 +28,7 @@ namespace Avalara.AvaTax.RestClient
         public String taxCode { get; set; }
 
         /// <summary>
-        /// Recommended TaxCode Level
+        /// Confidence level of the recommendation (H/M/L)
         /// </summary>
         public String level { get; set; }
 
@@ -36,6 +36,22 @@ namespace Avalara.AvaTax.RestClient
         /// Recommended TaxCode description (from Indix)
         /// </summary>
         public String taxCodeDescription { get; set; }
+
+        /// <summary>
+        /// Data quality label. Returned only to certain clients, with the same value as the item-level dqLabel.
+        /// </summary>
+        public String dqLabel { get; set; }
+
+        /// <summary>
+        /// Data quality issues. Returned only to certain clients, with the same values as the item-level dqIssues.
+        /// </summary>
+        public List<DataQualityIssueModel> dqIssues { get; set; }
+
+        /// <summary>
+        /// When this recommendation response was generated.
+        /// Returned only to certain clients, with the same value as the item-level modifiedDate.
+        /// </summary>
+        public DateTime? modifiedDate { get; set; }
 
 
         /// <summary>

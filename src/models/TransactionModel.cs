@@ -86,6 +86,7 @@ namespace Avalara.AvaTax.RestClient
         public String exchangeRateCurrencyCode { get; set; }
 
         /// <summary>
+        /// DEPRECATED - Date: 10/15/2026, Version: 26.10, Message: A single document-level provider cannot represent a multi-currency document, where each detail can resolve a different provider. Use the detail-level exchangeRateProvider on TransactionLineDetailModel instead.
         /// The name of the exchange rate provider that supplied the rate used to convert this transaction’s tax values into the
         /// reporting currency (`exchangeRateCurrencyCode`) — for example `ECB` (European Central Bank), `BOC` (Bank of Canada), or `OpenExchange` (Open Exchange Rates).
         /// This is populated when AvaTax sourced the exchange rate from its internal Exchange Rate Service; it is blank when the caller supplied the `exchangeRate`.
@@ -481,6 +482,11 @@ namespace Avalara.AvaTax.RestClient
         /// with any attributeExpression resolved.
         /// </summary>
         public List<CustomClearanceFeeModel> customClearanceFees { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public TaxReconciliationOutputModel taxReconciliation { get; set; }
 
 
         /// <summary>

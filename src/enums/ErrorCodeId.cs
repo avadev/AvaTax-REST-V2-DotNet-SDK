@@ -2188,6 +2188,11 @@ namespace Avalara.AvaTax.RestClient
         CustomRolePermissionRequired = 4040,
 
         /// <summary>
+        /// Permission cannot be granted to a custom security role because the caller does not hold it
+        /// </summary>
+        CannotGrantCustomRolePermission = 4041,
+
+        /// <summary>
         /// Error string from the service unknown
         /// </summary>
         UnexpectedError = -1,

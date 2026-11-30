@@ -708,7 +708,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, FirmAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin, TechnicalSupportUser.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company that owns this batch.</param>
@@ -1045,6 +1045,31 @@ namespace Avalara.AvaTax.RestClient
         void DeleteCertificateCustomFields(Int32 companyId, Int32 id, List<DeleteCustomFields> model);
 
         /// <summary>
+        /// Delete purchase order numbers from a certificate
+        /// </summary>
+        /// <remarks>
+        /// Delete one or more purchase order numbers from this certificate.
+        ///  
+        /// Send the PO number id returned by `$include=po_numbers`, or the PO number itself when that value appears only once on the certificate.
+        /// When the same PO number is stored more than once, delete by id.
+        ///  
+        /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
+        /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
+        /// certificate related APIs. To check if this is set up for a company, call `GetCertificateSetup`. To request setup of exemption
+        /// certificate storage for this company, call `RequestCertificateSetup`.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// * This API depends on the following active services:*Required* (all): AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The unique ID number of the company that recorded this certificate</param>
+        /// <param name="id">The unique ID number of this certificate</param>
+        /// <param name="model">The purchase order numbers to delete. Each item supplies an id or a poNumber. When id is present, it is used.</param>
+        void DeleteCertificatePoNumbers(Int32 companyId, Int32 id, List<DeletePoNumberModel> model);
+
+        /// <summary>
         /// Download an image for this certificate
         /// </summary>
         /// <remarks>
@@ -1099,6 +1124,7 @@ namespace Avalara.AvaTax.RestClient
         /// * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         /// * custom_fields - Retrieves custom fields set for this certificate
         /// * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        /// * product_exemptions - Retrieves the product exemption categories the certificate is limited to
         ///  
         /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
         /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -1125,7 +1151,8 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
         CertificateModel GetCertificate(Int32 companyId, Int32 id, String include);
 
         /// <summary>
@@ -1418,6 +1445,7 @@ namespace Avalara.AvaTax.RestClient
         /// * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         /// * custom_fields - Retrieves custom fields set for this certificate
         /// * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        /// * product_exemptions - Retrieves the product exemption categories the certificate is limited to
         ///  
         /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
         /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -1443,8 +1471,9 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -1833,8 +1862,9 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Create one or more VAT number records for a company.
-        /// Each record is validated synchronously against the ELR / Directory Search service
-        /// (which proxies VIES). The response includes validation results:
+        /// Each record is validated synchronously through ELR against the relevant tax authority
+        /// (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel).
+        /// The response includes validation results:
         /// `vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`,
         /// and `validationSource`.
         /// 
@@ -2157,7 +2187,8 @@ namespace Avalara.AvaTax.RestClient
         /// Retrieve all VAT Numbers associated with this company.
         ///  
         /// A VAT Number represents a customer's VAT identification number that has been validated
-        /// against VIES (VAT Information Exchange System).
+        /// through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia,
+        /// GSTN for India, Israel Tax Authority for Israel).
         ///  
         /// Search for specific records using the `$filter` parameter. Supported filters include:
         /// * `vatNumber` - Filter by VAT number
@@ -2165,7 +2196,7 @@ namespace Avalara.AvaTax.RestClient
         /// * `vatNumberStatus` - Filter by VAT number validation status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
         /// * `businessNameStatus` - Filter by business name comparison status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
         /// * `businessName` - Filter by business name
-        /// * `validationSource` - Filter by validation source ('VIES' or 'ELR')
+        /// * `validationSource` - Filter by validation source ('VIES', 'ABN', 'GSTIN', or 'ITA')
         /// * `validationDate` - Filter by last validation timestamp (e.g., `validationDate gt 2026-01-01`)
         /// * `createdDate` - Filter by record creation timestamp (e.g., `createdDate ge 2026-01-01`)
         /// * `modifiedDate` - Filter by record modification timestamp (e.g., `modifiedDate gt 2026-05-01T00:00:00Z`)
@@ -2304,8 +2335,8 @@ namespace Avalara.AvaTax.RestClient
         /// validation-related fields (`vatNumberStatus`, `registeredBusinessName`,
         /// `businessNameStatus`, `validationDate`, `validationSource`) are managed by the
         /// system and are refreshed automatically: every successful PUT re-triggers a
-        /// synchronous VAT validation against the ELR / Directory Search service (which
-        /// proxies VIES). This makes "Fix" flows work as expected — correcting an
+        /// synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI,
+        /// ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an
         /// invalid VAT number immediately updates its status.
         /// 
         /// ### Security Policies
@@ -2322,8 +2353,9 @@ namespace Avalara.AvaTax.RestClient
         /// Validate a VAT Number without storing it
         /// </summary>
         /// <remarks>
-        /// Performs a synchronous VAT number validation against the ELR / Directory Search service
-        /// (which proxies VIES) without persisting any record in the `CustomerVatNumber` table.
+        /// Performs a synchronous VAT number validation through ELR against the relevant tax authority
+        /// (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel)
+        /// without persisting any record in the `CustomerVatNumber` table.
         ///  
         /// This is useful for UI flows that allow the user to "test" a VAT number before
         /// deciding whether to add it. The response payload mirrors the shape returned by
@@ -3048,8 +3080,9 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -3188,7 +3221,7 @@ namespace Avalara.AvaTax.RestClient
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The unique ID number of the company that recorded this customer</param>
         /// <param name="include">OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* isoCode</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -4068,6 +4101,31 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
         FetchResult<ExposureZoneModel> ListCertificateExposureZones(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// <summary>
+        /// List product exemption categories defined by a company
+        /// </summary>
+        /// <remarks>
+        /// List the product exemption categories defined by a company either specified by the user or the user's default company.
+        ///  
+        /// A product exemption category groups the tax codes an exemption certificate can be limited to. A certificate
+        /// limited to one or more categories is only exempt for transaction lines whose tax code belongs to one of
+        /// those categories. Categories are configured in the exemption certificate management portal and are
+        /// identified by name.
+        ///  
+        /// To see the categories a certificate is limited to, specify `$include=product_exemptions` when calling
+        /// `GetCertificate` or `QueryCertificates`.
+        ///  
+        /// If you see the 'CertCaptureNotConfiguredError', please use CheckProvision and RequestProvision endpoints to
+        /// check and provision account.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyid">Id of the company the user wish to fetch the product exemption categories from. If not specified the API will use user's default company.</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* taxCodes</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        FetchResult<CertificateProductExemptionCategoryModel> ListCertificateProductExemptionCategories(Int32? companyid, String filter, Int32? top, Int32? skip, String orderBy);
 
         /// <summary>
         /// Retrieve the full list of Avalara-supported usage of extra parameters for classification of a item.
@@ -5538,9 +5596,9 @@ namespace Avalara.AvaTax.RestClient
         /// Creates a new ecommerce token.
         ///  
         /// This API is used to create a new ecommerce token. An ecommerce token is required in order to launch the ECM/CertCapture ecommerce plugin. Create a separate token for each of your ECM/CertCapture customers.
-        /// 
+        ///  
         /// Use the SDK to embed ECM’s document submission form into your ecommerce platform or online store. Once the token is created, place the returned token value for that customer record in the token field in your ecommerce SDK code. This allows customers to manage their exemption certificates before or after making the purchase. More information is available in the [ECM/CertCapture integration guide](https://developer.avalara.com/document-management/set-up-ecm-for-ecommerce/ecm-in-ecom-environments/).
-        /// 
+        ///  
         /// You can also use the [ecommerce Plugin Demo](https://developer.avalara.com/certcapture/cert-demo/) on developer.avalara.com to test generating a token. Using your AvaTax username and password, try generating the token and combining it with various parameters.
         /// 
         /// ### Security Policies
@@ -6044,6 +6102,89 @@ namespace Avalara.AvaTax.RestClient
         GLAccountSuccessResponseModel UpdateGLAccount(Int32 companyid, Int64 glaccountid, GLAccountRequestModel model);
 
         /// <summary>
+        /// Retrieve a single tax region from the AvaTaxGlobal database.
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="id">The ID of the tax region to retrieve.</param>
+        GlobalTaxRegionModel GetGlobalTaxRegion(Int32 id);
+
+        /// <summary>
+        /// Retrieve StateConfig information from the AvaTaxGlobal database.
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* endDate, hasBoundary, createDate</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        FetchResult<GlobalStateConfigModel> QueryGlobalStateConfig(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// <summary>
+        /// Retrieve all tax rates from the AvaTaxGlobal database.
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate, source, currencyCode, uomId</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        FetchResult<GlobalTaxRateModel> QueryGlobalTaxRates(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// <summary>
+        /// Retrieve all tax region jurisdictions from the AvaTaxGlobal database.
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        FetchResult<GlobalTaxRegionJurisdictionModel> QueryGlobalTaxRegionJurisdictions(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// <summary>
+        /// Retrieve all tax regions from the AvaTaxGlobal database.
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* county, city, taxRegionSignatureCode, effDate, endDate, createDate, jurisdictions</param>
+        /// <param name="include">A comma separated list of objects to fetch underneath this tax region. Supports "Jurisdictions".</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        FetchResult<GlobalTaxRegionModel> QueryGlobalTaxRegions(String filter, String include, Int32? top, Int32? skip, String orderBy);
+
+        /// <summary>
         /// Parse natural language query into structured filters
         /// </summary>
         /// <remarks>
@@ -6168,6 +6309,20 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
         /// <param name="model">The items you wish to upload.</param>
         ItemBulkUploadOutputModel BulkUploadItems(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, String x_Avalara_Tax_Mode, ItemBulkUploadInputModel model);
+
+        /// <summary>
+        /// Save the HS Duty Detail for an item into the database.
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company for which you want to create these duty quotes.</param>
+        /// <param name="itemId">The ID of the item for which you want to create duty quotes.</param>
+        /// <param name="model">Item HS Duty Quote pass-through envelope input Model</param>
+        List<ItemHSDutyDetailModel> CreateHSDutyDetail(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailModel> model);
 
         /// <summary>
         /// Add classifications to an item.
@@ -6296,9 +6451,15 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Creates a new batch for asynchronous tax code recommendations processing.
-        /// The batch is processed asynchronously, and you can check the status using the GetBatchTaxCodeRecommendations endpoint.
+        /// The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
+        /// Recommendations (and data quality) are returned from that endpoint, not from this response.
         ///  
-        /// Maximum items created per request: 2,000 (subject to change).
+        /// The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
+        /// A batch created with `thinkingMode=high` can contain only one item.
+        ///  
+        /// The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
+        ///  
+        /// The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
         ///  
         /// Batches are automatically deleted after 1 day.
         /// 
@@ -6307,9 +6468,10 @@ namespace Avalara.AvaTax.RestClient
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="model">The list of items to include in the batch (maximum 2,000).</param>
-        List<TaxcodeBatchOutputModel> CreateTaxcodeBatch(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model);
+        /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
+        /// <param name="model">Array of items to process (maximum 2,000).</param>
+        List<TaxcodeBatchOutputModel> CreateTaxcodeBatch(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
 
         /// <summary>
         /// Create a new tax code classification request
@@ -6389,6 +6551,20 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="itemId">The ID of the item</param>
         /// <param name="id">The HS Code classification status id.</param>
         void DeleteHSCodeClassificationStatus(Int32 companyId, Int64 itemId, String id);
+
+        /// <summary>
+        /// Delete HS Duty Detail for the CompanyId, ItemId and CountryOfImport
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company.</param>
+        /// <param name="itemId">The ID of the item.</param>
+        /// <param name="countryOfImport">The country of import (required).</param>
+        List<ObjectDeletedErrorModel> DeleteHSDutyDetail(Int32 companyId, Int64 itemId, String countryOfImport);
 
         /// <summary>
         /// Delete a single item
@@ -6548,7 +6724,8 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyId">The ID of the company to which this item belongs.</param>
         /// <param name="itemId">The ID of the item whose classification status you want to update.</param>
         /// <param name="country">The country of the HS code classification request status record that is to be updated.</param>
-        ItemHSCodeClassificationStatusModel DismissHSCodeClassificationStatus(Int32 companyId, Int64 itemId, String country);
+        /// <param name="isExport">If true, operate against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.</param>
+        ItemHSCodeClassificationStatusModel DismissHSCodeClassificationStatus(Int32 companyId, Int64 itemId, String country, Boolean? isExport);
 
         /// <summary>
         /// Fetch Additional HS Duty Details for items
@@ -6565,13 +6742,30 @@ namespace Avalara.AvaTax.RestClient
         List<ItemHSCodeDutyDetailModel> FetchAdditionalHSCodeDutyDetails(Int32 companyId, Int64 itemId, List<ItemAdditionalHSCodeDutyInputModel> model);
 
         /// <summary>
+        /// Fetch the HS Duty Detail from quoting/MTCC, no database persistence.
+        /// </summary>
+        /// <remarks>
+        /// This endpoint does not save data. Use the CreateHSDutyDetail endpoint to save it.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company for which you want to get additional HS Duty Details.</param>
+        /// <param name="itemId">The unique ID of the item for which you want to get additional HS Duty Details.</param>
+        /// <param name="model">Item HS Duty Detail fetch input Model</param>
+        List<ItemHSDutyDetailModel> FetchHSDutyDetail(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailFetchInputModel> model);
+
+        /// <summary>
         /// Retrieves the status and results of a tax code recommendation batch.
         /// </summary>
         /// <remarks>
-        /// Retrieves the status and results of a tax code recommendation batch for the specified company.
-        /// If the batch status is "Completed", the response includes the tax code recommendations for all items in the batch.
-        /// If the batch status is "Waiting", "Processing", or any other non-complete status, only the status information is returned.
-        /// Returns '404 Not Found' if the batch has been deleted or does not exist.
+        /// Retrieves the status of a tax code recommendation batch created with CreateTaxcodeBatch.
+        /// When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch.
+        /// For any other status only the status information is returned.
+        ///  
+        /// Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted.
         ///  
         /// Batches are automatically deleted after 1 day.
         /// 
@@ -6580,8 +6774,8 @@ namespace Avalara.AvaTax.RestClient
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="batchId">The unique ID of the recommendation batch.</param>
+        /// <param name="companyId">The ID of the company that owns the batch.</param>
+        /// <param name="batchId">The ID of the batch, as returned by CreateTaxcodeBatch.</param>
         ItemTaxcodeRecommendationBatchStatusOutputModel GetBatchTaxCodeRecommendations(Int32 companyId, Int64 batchId);
 
         /// <summary>
@@ -6599,6 +6793,20 @@ namespace Avalara.AvaTax.RestClient
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company for which to retrieve the SLA details.</param>
         ItemHSCodeClassificationSlaOutputModel GetHSCodeClassificationSLA(Int32 companyId);
+
+        /// <summary>
+        /// Fetches the HS Duty Detail for the given CompanyId, ItemId and CountryOfImport
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company.</param>
+        /// <param name="itemId">The ID of the item.</param>
+        /// <param name="countryOfImport">The country of import (required).</param>
+        ItemHSDutyDetailModel GetHSDutyDetail(Int32 companyId, Int64 itemId, String countryOfImport);
 
         /// <summary>
         /// Retrieve a single item
@@ -6770,19 +6978,23 @@ namespace Avalara.AvaTax.RestClient
         /// Get the real-time tax code recommendations for the specified items without saving item data.
         /// </summary>
         /// <remarks>
-        /// Provides immediate tax code recommendations for item details submitted in the request. Item data is processed only for recommendation purposes and is not persisted.
+        /// Generates real-time tax code recommendations for provided item details.
         ///  
-        /// Maximum items per request: 50 (subject to change).
+        /// For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
+        ///  
+        /// The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
+        ///  
+        /// The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
         /// 
         /// ### Security Policies
         /// 
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (Accepted values:'HIGH', 'MEDIUM', 'LOW'). Governs downstream ICP tax code classification.</param>
-        /// <param name="model">The list of items to analyze for tax code recommendations (maximum 50).</param>
-        List<ItemTaxcodeRecommendationBatchesOutputModel> GetSyncTaxCodeRecommendations(Int32 companyId, String x_Avalara_Tax_Mode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
+        /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
+        /// <param name="model">Array of items for which to get tax code recommendations (maximum 50).</param>
+        List<ItemTaxcodeRecommendationBatchesOutputModel> GetSyncTaxCodeRecommendations(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
 
         /// <summary>
         /// Create an HS code classification request.
@@ -7200,6 +7412,20 @@ namespace Avalara.AvaTax.RestClient
         List<ItemHSCodeDutyDetailModel> UpdateHSCodeDutyDetails(Int32 companyId, Int64 itemId, List<ItemHSCodeDutyDetailModel> model);
 
         /// <summary>
+        /// Update the HS Duty detail already saved in the database.
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company for which you want to update these duty quotes.</param>
+        /// <param name="itemId">The ID of the item for which you want to update duty quotes.</param>
+        /// <param name="model">Item HS Duty Quote pass-through envelope input Model</param>
+        List<ItemHSDutyDetailModel> UpdateHSDutyDetail(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailModel> model);
+
+        /// <summary>
         /// Update an existing image for an item.
         /// </summary>
         /// <remarks>
@@ -7358,8 +7584,9 @@ namespace Avalara.AvaTax.RestClient
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The company ID.</param>
         /// <param name="itemId">The item ID.</param>
+        /// <param name="isExport">If true, classify against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.</param>
         /// <param name="model">The item classifications you want to create.</param>
-        List<ItemClassificationOutputModel> UpsertItemClassifications(Int32 companyId, Int64 itemId, List<ItemClassificationInputModel> model);
+        List<ItemClassificationOutputModel> UpsertItemClassifications(Int32 companyId, Int64 itemId, Boolean? isExport, List<ItemClassificationInputModel> model);
 
         /// <summary>
         /// Add/update an item custom parameter
@@ -8187,7 +8414,7 @@ namespace Avalara.AvaTax.RestClient
         /// sales, purchases, inventory transfer, and returns (also called refunds).
         ///  
         /// Any changes made to a committed transaction will generate a transaction history.
-        /// 
+        ///  
         /// NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
         /// * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
         /// * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -8252,7 +8479,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -8425,7 +8652,7 @@ namespace Avalara.AvaTax.RestClient
         /// * LinesOnly (omit details - reduces API response size)
         ///  
         /// If you omit the `$include` parameter, the API will assume you want `Summary,Addresses`.
-        /// 
+        ///  
         /// NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
         /// * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
         /// * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -8436,7 +8663,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -8467,7 +8694,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ProStoresOperator, SSTAdmin, TechnicalSupportAdmin.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -9400,7 +9627,7 @@ namespace Avalara.AvaTax.RestClient
         ///  
         /// When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
         /// `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,
-        /// `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `AUDITADVANCEDRULE`, `COMPANYCONTACT`,
+        /// `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `CUSTOMRULE`, `COMPANYCONTACT`,
         /// `COMPANYLOCATIONPARAMETERDETAIL`, `COMPANYLOCATIONSETTINGCONFIG`, `COMPANYPARAMETERDETAIL`, `COMPANYRETURN`,
         /// `COMPANYRETURNSETTING`, `ITEM`, `SERVICE`, `EXEMPTCERT`, `AVACERTSERVICECONFIG`, `JURISDICTIONOVERRIDE`, `COSTCENTER`,
         /// `FILINGTASKSTATUSHISTORY`, `COMPANYSTATUSHISTORY`.
@@ -9483,11 +9710,16 @@ namespace Avalara.AvaTax.RestClient
         ///  
         /// Set `compression` to `GZIP` to reduce the size of the report file and increase download speed.
         ///  
-        /// The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, and **Document Line Detail All Taxes**.
+        /// The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, **Document Line Detail All Taxes**, and **SVR Export**.
+        ///  
+        /// The **SVR Export** (`reportSource` = `SVREXPORT`) sends committed document lines to the SVR platform instead of producing a file,
+        /// so it reaches `Completed` without a file to download. It requires `startDate` and `endDate`; `dateFilter` must be
+        /// `ModifiedDate` (the default) or `DocumentDate`, and a `DocumentDate` range can be at most 7 days. A window that was already
+        /// exported is skipped unless `isOverwrite` is `true`.
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The unique ID number of the company to report on.</param>
@@ -10633,7 +10865,7 @@ namespace Avalara.AvaTax.RestClient
         /// To generate a refund for a transaction, use the `RefundTransaction` API.
         ///  
         /// An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-        /// 
+        ///  
         /// If you don't specify the field `type` in your request, you will get an estimate of type `SalesOrder`, which will not be recorded in the database.
         ///  
         /// A transaction represents a unique potentially taxable action that your company has recorded, and transactions include actions like
@@ -10658,7 +10890,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -10686,7 +10918,7 @@ namespace Avalara.AvaTax.RestClient
         /// To generate a refund for a transaction, use the `RefundTransaction` API.
         ///  
         /// An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-        /// 
+        ///  
         /// The field `type` identifies the kind of transaction - for example, a sale, purchase, or refund. If you do not specify
         /// a `type` value, you will receive an estimate of type `SalesOrder`, which will not be recorded.
         ///  
@@ -10716,7 +10948,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -10930,7 +11162,7 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyCode">The company code of the company that recorded this transaction</param>
         /// <param name="dataSourceId">Optionally filter transactions to those from a specific data source.</param>
         /// <param name="include">Specifies objects to include in this fetch call</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees, taxReconciliation</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -10973,7 +11205,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires the user role Compliance Root User.
         /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -11031,7 +11263,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -11172,7 +11404,7 @@ namespace Avalara.AvaTax.RestClient
         /// <remarks>
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
@@ -11737,7 +11969,7 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -11876,7 +12108,7 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -11923,7 +12155,7 @@ namespace Avalara.AvaTax.RestClient
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The unique ID number of the company that recorded this vendor</param>
         /// <param name="include">OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo, isoCode</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -12804,7 +13036,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, FirmAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin.;
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin, TechnicalSupportUser.;
         /// </remarks>
 		
         /// <param name="companyId">The ID of the company that owns this batch.</param>
@@ -13153,6 +13385,32 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Delete purchase order numbers from a certificate;
+        /// </summary>
+        /// <remarks>
+        /// Delete one or more purchase order numbers from this certificate.
+        ///  
+        /// Send the PO number id returned by `$include=po_numbers`, or the PO number itself when that value appears only once on the certificate.
+        /// When the same PO number is stored more than once, delete by id.
+        ///  
+        /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
+        /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
+        /// certificate related APIs. To check if this is set up for a company, call `GetCertificateSetup`. To request setup of exemption
+        /// certificate storage for this company, call `RequestCertificateSetup`.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// * This API depends on the following active services:*Required* (all): AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.;
+        /// </remarks>
+		
+        /// <param name="companyId">The unique ID number of the company that recorded this certificate</param>
+        /// <param name="id">The unique ID number of this certificate</param>
+        /// <param name="model">The purchase order numbers to delete. Each item supplies an id or a poNumber. When id is present, it is used.</param>
+        Task DeleteCertificatePoNumbersAsync(Int32 companyId, Int32 id, List<DeletePoNumberModel> model);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Download an image for this certificate;
         /// </summary>
         /// <remarks>
@@ -13208,6 +13466,7 @@ namespace Avalara.AvaTax.RestClient
         /// * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         /// * custom_fields - Retrieves custom fields set for this certificate
         /// * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        /// * product_exemptions - Retrieves the product exemption categories the certificate is limited to
         ///  
         /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
         /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -13234,7 +13493,8 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
         Task<CertificateModel> GetCertificateAsync(Int32 companyId, Int32 id, String include);
 
         /// Swagger Name: AvaTaxClient
@@ -13537,6 +13797,7 @@ namespace Avalara.AvaTax.RestClient
         /// * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         /// * custom_fields - Retrieves custom fields set for this certificate
         /// * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        /// * product_exemptions - Retrieves the product exemption categories the certificate is limited to
         ///  
         /// Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
         /// Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -13562,8 +13823,9 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -13968,8 +14230,9 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Create one or more VAT number records for a company.
-        /// Each record is validated synchronously against the ELR / Directory Search service
-        /// (which proxies VIES). The response includes validation results:
+        /// Each record is validated synchronously through ELR against the relevant tax authority
+        /// (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel).
+        /// The response includes validation results:
         /// `vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`,
         /// and `validationSource`.
         /// 
@@ -14308,7 +14571,8 @@ namespace Avalara.AvaTax.RestClient
         /// Retrieve all VAT Numbers associated with this company.
         ///  
         /// A VAT Number represents a customer's VAT identification number that has been validated
-        /// against VIES (VAT Information Exchange System).
+        /// through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia,
+        /// GSTN for India, Israel Tax Authority for Israel).
         ///  
         /// Search for specific records using the `$filter` parameter. Supported filters include:
         /// * `vatNumber` - Filter by VAT number
@@ -14316,7 +14580,7 @@ namespace Avalara.AvaTax.RestClient
         /// * `vatNumberStatus` - Filter by VAT number validation status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
         /// * `businessNameStatus` - Filter by business name comparison status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
         /// * `businessName` - Filter by business name
-        /// * `validationSource` - Filter by validation source ('VIES' or 'ELR')
+        /// * `validationSource` - Filter by validation source ('VIES', 'ABN', 'GSTIN', or 'ITA')
         /// * `validationDate` - Filter by last validation timestamp (e.g., `validationDate gt 2026-01-01`)
         /// * `createdDate` - Filter by record creation timestamp (e.g., `createdDate ge 2026-01-01`)
         /// * `modifiedDate` - Filter by record modification timestamp (e.g., `modifiedDate gt 2026-05-01T00:00:00Z`)
@@ -14460,8 +14724,8 @@ namespace Avalara.AvaTax.RestClient
         /// validation-related fields (`vatNumberStatus`, `registeredBusinessName`,
         /// `businessNameStatus`, `validationDate`, `validationSource`) are managed by the
         /// system and are refreshed automatically: every successful PUT re-triggers a
-        /// synchronous VAT validation against the ELR / Directory Search service (which
-        /// proxies VIES). This makes "Fix" flows work as expected — correcting an
+        /// synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI,
+        /// ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an
         /// invalid VAT number immediately updates its status.
         /// 
         /// ### Security Policies
@@ -14479,8 +14743,9 @@ namespace Avalara.AvaTax.RestClient
         /// Validate a VAT Number without storing it;
         /// </summary>
         /// <remarks>
-        /// Performs a synchronous VAT number validation against the ELR / Directory Search service
-        /// (which proxies VIES) without persisting any record in the `CustomerVatNumber` table.
+        /// Performs a synchronous VAT number validation through ELR against the relevant tax authority
+        /// (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel)
+        /// without persisting any record in the `CustomerVatNumber` table.
         ///  
         /// This is useful for UI flows that allow the user to "test" a VAT number before
         /// deciding whether to add it. The response payload mirrors the shape returned by
@@ -15239,8 +15504,9 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate
-        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        ///  * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+        ///  * product_exemptions - Retrieves the product exemption categories the certificate is limited to</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -15384,7 +15650,7 @@ namespace Avalara.AvaTax.RestClient
 		
         /// <param name="companyId">The unique ID number of the company that recorded this customer</param>
         /// <param name="include">OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* isoCode</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -16293,6 +16559,32 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
         Task<FetchResult<ExposureZoneModel>> ListCertificateExposureZonesAsync(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// List product exemption categories defined by a company;
+        /// </summary>
+        /// <remarks>
+        /// List the product exemption categories defined by a company either specified by the user or the user's default company.
+        ///  
+        /// A product exemption category groups the tax codes an exemption certificate can be limited to. A certificate
+        /// limited to one or more categories is only exempt for transaction lines whose tax code belongs to one of
+        /// those categories. Categories are configured in the exemption certificate management portal and are
+        /// identified by name.
+        ///  
+        /// To see the categories a certificate is limited to, specify `$include=product_exemptions` when calling
+        /// `GetCertificate` or `QueryCertificates`.
+        ///  
+        /// If you see the 'CertCaptureNotConfiguredError', please use CheckProvision and RequestProvision endpoints to
+        /// check and provision account.;
+        /// </remarks>
+		
+        /// <param name="companyid">Id of the company the user wish to fetch the product exemption categories from. If not specified the API will use user's default company.</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* taxCodes</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        Task<FetchResult<CertificateProductExemptionCategoryModel>> ListCertificateProductExemptionCategoriesAsync(Int32? companyid, String filter, Int32? top, Int32? skip, String orderBy);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -17849,9 +18141,9 @@ namespace Avalara.AvaTax.RestClient
         /// Creates a new ecommerce token.
         ///  
         /// This API is used to create a new ecommerce token. An ecommerce token is required in order to launch the ECM/CertCapture ecommerce plugin. Create a separate token for each of your ECM/CertCapture customers.
-        /// 
+        ///  
         /// Use the SDK to embed ECM’s document submission form into your ecommerce platform or online store. Once the token is created, place the returned token value for that customer record in the token field in your ecommerce SDK code. This allows customers to manage their exemption certificates before or after making the purchase. More information is available in the [ECM/CertCapture integration guide](https://developer.avalara.com/document-management/set-up-ecm-for-ecommerce/ecm-in-ecom-environments/).
-        /// 
+        ///  
         /// You can also use the [ecommerce Plugin Demo](https://developer.avalara.com/certcapture/cert-demo/) on developer.avalara.com to test generating a token. Using your AvaTax username and password, try generating the token and combining it with various parameters.
         /// 
         /// ### Security Policies
@@ -18383,6 +18675,94 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Retrieve a single tax region from the AvaTaxGlobal database.;
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
+        /// </remarks>
+		
+        /// <param name="id">The ID of the tax region to retrieve.</param>
+        Task<GlobalTaxRegionModel> GetGlobalTaxRegionAsync(Int32 id);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Retrieve StateConfig information from the AvaTaxGlobal database.;
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
+        /// </remarks>
+		
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* endDate, hasBoundary, createDate</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        Task<FetchResult<GlobalStateConfigModel>> QueryGlobalStateConfigAsync(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Retrieve all tax rates from the AvaTaxGlobal database.;
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
+        /// </remarks>
+		
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate, source, currencyCode, uomId</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        Task<FetchResult<GlobalTaxRateModel>> QueryGlobalTaxRatesAsync(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Retrieve all tax region jurisdictions from the AvaTaxGlobal database.;
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
+        /// </remarks>
+		
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        Task<FetchResult<GlobalTaxRegionJurisdictionModel>> QueryGlobalTaxRegionJurisdictionsAsync(String filter, Int32? top, Int32? skip, String orderBy);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Retrieve all tax regions from the AvaTaxGlobal database.;
+        /// </summary>
+        /// <remarks>
+        /// This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
+        /// </remarks>
+		
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* county, city, taxRegionSignatureCode, effDate, endDate, createDate, jurisdictions</param>
+        /// <param name="include">A comma separated list of objects to fetch underneath this tax region. Supports "Jurisdictions".</param>
+        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
+        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
+        /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
+        Task<FetchResult<GlobalTaxRegionModel>> QueryGlobalTaxRegionsAsync(String filter, String include, Int32? top, Int32? skip, String orderBy);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Parse natural language query into structured filters;
         /// </summary>
         /// <remarks>
@@ -18511,6 +18891,21 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
         /// <param name="model">The items you wish to upload.</param>
         Task<ItemBulkUploadOutputModel> BulkUploadItemsAsync(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, String x_Avalara_Tax_Mode, ItemBulkUploadInputModel model);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Save the HS Duty Detail for an item into the database.;
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company for which you want to create these duty quotes.</param>
+        /// <param name="itemId">The ID of the item for which you want to create duty quotes.</param>
+        /// <param name="model">Item HS Duty Quote pass-through envelope input Model</param>
+        Task<List<ItemHSDutyDetailModel>> CreateHSDutyDetailAsync(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailModel> model);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -18645,9 +19040,15 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Creates a new batch for asynchronous tax code recommendations processing.
-        /// The batch is processed asynchronously, and you can check the status using the GetBatchTaxCodeRecommendations endpoint.
+        /// The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
+        /// Recommendations (and data quality) are returned from that endpoint, not from this response.
         ///  
-        /// Maximum items created per request: 2,000 (subject to change).
+        /// The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
+        /// A batch created with `thinkingMode=high` can contain only one item.
+        ///  
+        /// The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
+        ///  
+        /// The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
         ///  
         /// Batches are automatically deleted after 1 day.
         /// 
@@ -18656,9 +19057,10 @@ namespace Avalara.AvaTax.RestClient
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
         /// </remarks>
 		
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="model">The list of items to include in the batch (maximum 2,000).</param>
-        Task<List<TaxcodeBatchOutputModel>> CreateTaxcodeBatchAsync(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model);
+        /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
+        /// <param name="model">Array of items to process (maximum 2,000).</param>
+        Task<List<TaxcodeBatchOutputModel>> CreateTaxcodeBatchAsync(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -18742,6 +19144,21 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="itemId">The ID of the item</param>
         /// <param name="id">The HS Code classification status id.</param>
         Task DeleteHSCodeClassificationStatusAsync(Int32 companyId, Int64 itemId, String id);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Delete HS Duty Detail for the CompanyId, ItemId and CountryOfImport;
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company.</param>
+        /// <param name="itemId">The ID of the item.</param>
+        /// <param name="countryOfImport">The country of import (required).</param>
+        Task<List<ObjectDeletedErrorModel>> DeleteHSDutyDetailAsync(Int32 companyId, Int64 itemId, String countryOfImport);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -18909,7 +19326,8 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyId">The ID of the company to which this item belongs.</param>
         /// <param name="itemId">The ID of the item whose classification status you want to update.</param>
         /// <param name="country">The country of the HS code classification request status record that is to be updated.</param>
-        Task<ItemHSCodeClassificationStatusModel> DismissHSCodeClassificationStatusAsync(Int32 companyId, Int64 itemId, String country);
+        /// <param name="isExport">If true, operate against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.</param>
+        Task<ItemHSCodeClassificationStatusModel> DismissHSCodeClassificationStatusAsync(Int32 companyId, Int64 itemId, String country, Boolean? isExport);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -18928,13 +19346,31 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Fetch the HS Duty Detail from quoting/MTCC, no database persistence.;
+        /// </summary>
+        /// <remarks>
+        /// This endpoint does not save data. Use the CreateHSDutyDetail endpoint to save it.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company for which you want to get additional HS Duty Details.</param>
+        /// <param name="itemId">The unique ID of the item for which you want to get additional HS Duty Details.</param>
+        /// <param name="model">Item HS Duty Detail fetch input Model</param>
+        Task<List<ItemHSDutyDetailModel>> FetchHSDutyDetailAsync(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailFetchInputModel> model);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Retrieves the status and results of a tax code recommendation batch.;
         /// </summary>
         /// <remarks>
-        /// Retrieves the status and results of a tax code recommendation batch for the specified company.
-        /// If the batch status is "Completed", the response includes the tax code recommendations for all items in the batch.
-        /// If the batch status is "Waiting", "Processing", or any other non-complete status, only the status information is returned.
-        /// Returns '404 Not Found' if the batch has been deleted or does not exist.
+        /// Retrieves the status of a tax code recommendation batch created with CreateTaxcodeBatch.
+        /// When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch.
+        /// For any other status only the status information is returned.
+        ///  
+        /// Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted.
         ///  
         /// Batches are automatically deleted after 1 day.
         /// 
@@ -18943,8 +19379,8 @@ namespace Avalara.AvaTax.RestClient
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
         /// </remarks>
 		
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="batchId">The unique ID of the recommendation batch.</param>
+        /// <param name="companyId">The ID of the company that owns the batch.</param>
+        /// <param name="batchId">The ID of the batch, as returned by CreateTaxcodeBatch.</param>
         Task<ItemTaxcodeRecommendationBatchStatusOutputModel> GetBatchTaxCodeRecommendationsAsync(Int32 companyId, Int64 batchId);
 
         /// Swagger Name: AvaTaxClient
@@ -18963,6 +19399,21 @@ namespace Avalara.AvaTax.RestClient
 		
         /// <param name="companyId">The ID of the company for which to retrieve the SLA details.</param>
         Task<ItemHSCodeClassificationSlaOutputModel> GetHSCodeClassificationSLAAsync(Int32 companyId);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
+        /// Fetches the HS Duty Detail for the given CompanyId, ItemId and CountryOfImport;
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company.</param>
+        /// <param name="itemId">The ID of the item.</param>
+        /// <param name="countryOfImport">The country of import (required).</param>
+        Task<ItemHSDutyDetailModel> GetHSDutyDetailAsync(Int32 companyId, Int64 itemId, String countryOfImport);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -19143,19 +19594,23 @@ namespace Avalara.AvaTax.RestClient
         /// Get the real-time tax code recommendations for the specified items without saving item data.;
         /// </summary>
         /// <remarks>
-        /// Provides immediate tax code recommendations for item details submitted in the request. Item data is processed only for recommendation purposes and is not persisted.
+        /// Generates real-time tax code recommendations for provided item details.
         ///  
-        /// Maximum items per request: 50 (subject to change).
+        /// For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
+        ///  
+        /// The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
+        ///  
+        /// The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
         /// 
         /// ### Security Policies
         /// 
         /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
         /// </remarks>
 		
-        /// <param name="companyId">The unique ID of the company.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (Accepted values:'HIGH', 'MEDIUM', 'LOW'). Governs downstream ICP tax code classification.</param>
-        /// <param name="model">The list of items to analyze for tax code recommendations (maximum 50).</param>
-        Task<List<ItemTaxcodeRecommendationBatchesOutputModel>> GetSyncTaxCodeRecommendationsAsync(Int32 companyId, String x_Avalara_Tax_Mode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
+        /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
+        /// <param name="model">Array of items for which to get tax code recommendations (maximum 50).</param>
+        Task<List<ItemTaxcodeRecommendationBatchesOutputModel>> GetSyncTaxCodeRecommendationsAsync(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -19589,6 +20044,21 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Update the HS Duty detail already saved in the database.;
+        /// </summary>
+        /// <remarks>
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company for which you want to update these duty quotes.</param>
+        /// <param name="itemId">The ID of the item for which you want to update duty quotes.</param>
+        /// <param name="model">Item HS Duty Quote pass-through envelope input Model</param>
+        Task<List<ItemHSDutyDetailModel>> UpdateHSDutyDetailAsync(Int32 companyId, Int64 itemId, List<ItemHSDutyDetailModel> model);
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Update an existing image for an item.;
         /// </summary>
         /// <remarks>
@@ -19753,8 +20223,9 @@ namespace Avalara.AvaTax.RestClient
 		
         /// <param name="companyId">The company ID.</param>
         /// <param name="itemId">The item ID.</param>
+        /// <param name="isExport">If true, classify against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.</param>
         /// <param name="model">The item classifications you want to create.</param>
-        Task<List<ItemClassificationOutputModel>> UpsertItemClassificationsAsync(Int32 companyId, Int64 itemId, List<ItemClassificationInputModel> model);
+        Task<List<ItemClassificationOutputModel>> UpsertItemClassificationsAsync(Int32 companyId, Int64 itemId, Boolean? isExport, List<ItemClassificationInputModel> model);
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
@@ -20622,7 +21093,7 @@ namespace Avalara.AvaTax.RestClient
         /// sales, purchases, inventory transfer, and returns (also called refunds).
         ///  
         /// Any changes made to a committed transaction will generate a transaction history.
-        /// 
+        ///  
         /// NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
         /// * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
         /// * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -20688,7 +21159,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.;
         /// </remarks>
 		
@@ -20865,7 +21336,7 @@ namespace Avalara.AvaTax.RestClient
         /// * LinesOnly (omit details - reduces API response size)
         ///  
         /// If you omit the `$include` parameter, the API will assume you want `Summary,Addresses`.
-        /// 
+        ///  
         /// NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
         /// * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
         /// * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -20876,7 +21347,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.;
         /// </remarks>
 		
@@ -20908,7 +21379,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ProStoresOperator, SSTAdmin, TechnicalSupportAdmin.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro.;
         /// </remarks>
 		
@@ -21880,7 +22351,7 @@ namespace Avalara.AvaTax.RestClient
         ///  
         /// When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
         /// `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,
-        /// `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `AUDITADVANCEDRULE`, `COMPANYCONTACT`,
+        /// `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `CUSTOMRULE`, `COMPANYCONTACT`,
         /// `COMPANYLOCATIONPARAMETERDETAIL`, `COMPANYLOCATIONSETTINGCONFIG`, `COMPANYPARAMETERDETAIL`, `COMPANYRETURN`,
         /// `COMPANYRETURNSETTING`, `ITEM`, `SERVICE`, `EXEMPTCERT`, `AVACERTSERVICECONFIG`, `JURISDICTIONOVERRIDE`, `COSTCENTER`,
         /// `FILINGTASKSTATUSHISTORY`, `COMPANYSTATUSHISTORY`.
@@ -21966,11 +22437,16 @@ namespace Avalara.AvaTax.RestClient
         ///  
         /// Set `compression` to `GZIP` to reduce the size of the report file and increase download speed.
         ///  
-        /// The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, and **Document Line Detail All Taxes**.
+        /// The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, **Document Line Detail All Taxes**, and **SVR Export**.
+        ///  
+        /// The **SVR Export** (`reportSource` = `SVREXPORT`) sends committed document lines to the SVR platform instead of producing a file,
+        /// so it reaches `Completed` without a file to download. It requires `startDate` and `endDate`; `dateFilter` must be
+        /// `ModifiedDate` (the default) or `DocumentDate`, and a `DocumentDate` range can be at most 7 days. A window that was already
+        /// exported is skipped unless `isOverwrite` is `true`.
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.;
         /// </remarks>
 		
         /// <param name="companyId">The unique ID number of the company to report on.</param>
@@ -23154,7 +23630,7 @@ namespace Avalara.AvaTax.RestClient
         /// To generate a refund for a transaction, use the `RefundTransaction` API.
         ///  
         /// An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-        /// 
+        ///  
         /// If you don't specify the field `type` in your request, you will get an estimate of type `SalesOrder`, which will not be recorded in the database.
         ///  
         /// A transaction represents a unique potentially taxable action that your company has recorded, and transactions include actions like
@@ -23179,7 +23655,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.;
         /// </remarks>
 		
@@ -23208,7 +23684,7 @@ namespace Avalara.AvaTax.RestClient
         /// To generate a refund for a transaction, use the `RefundTransaction` API.
         ///  
         /// An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-        /// 
+        ///  
         /// The field `type` identifies the kind of transaction - for example, a sale, purchase, or refund. If you do not specify
         /// a `type` value, you will receive an estimate of type `SalesOrder`, which will not be recorded.
         ///  
@@ -23238,7 +23714,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.;
         /// </remarks>
 		
@@ -23459,7 +23935,7 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyCode">The company code of the company that recorded this transaction</param>
         /// <param name="dataSourceId">Optionally filter transactions to those from a specific data source.</param>
         /// <param name="include">Specifies objects to include in this fetch call</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees, taxReconciliation</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -23503,7 +23979,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires the user role Compliance Root User.
         /// * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.;
         /// </remarks>
 		
@@ -23562,7 +24038,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.;
         /// </remarks>
 		
@@ -23707,7 +24183,7 @@ namespace Avalara.AvaTax.RestClient
         /// <remarks>
         /// ### Security Policies
         /// 
-        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
         /// * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.;
         /// </remarks>
 		
@@ -24295,7 +24771,7 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -24438,7 +24914,7 @@ namespace Avalara.AvaTax.RestClient
         ///  * logs - Retrieves the certificate log
         ///  * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
         ///  * custom_fields - Retrieves custom fields set for this certificate</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
@@ -24486,7 +24962,7 @@ namespace Avalara.AvaTax.RestClient
 		
         /// <param name="companyId">The unique ID number of the company that recorded this vendor</param>
         /// <param name="include">OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo, isoCode</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>

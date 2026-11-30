@@ -29,7 +29,8 @@ namespace Avalara.AvaTax.RestClient
 
         /// <summary>
         /// The current processing status of the batch.
-        /// Possible values: "Pending", "Processing", "Completed", "Failed", "Deleted"
+        /// Possible values: "Pending", "InProgress", "Completed", "Failed".
+        /// New values may be added, so clients must handle values they do not recognize.
         /// </summary>
         public String batchStatus { get; set; }
 

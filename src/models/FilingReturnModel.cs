@@ -98,6 +98,7 @@ namespace Avalara.AvaTax.RestClient
         public Decimal? remitAmount { get; set; }
 
         /// <summary>
+        /// DEPRECATED - Date: 10/22/2026, Version: 26.11.0, Message: Please use `taxFormCode` instead.
         /// The unique code of the form.
         /// </summary>
         public String formCode { get; set; }

@@ -23,7 +23,8 @@ namespace Avalara.AvaTax.RestClient
     public class SecurityRoleAssignmentUpdate
     {
         /// <summary>
-        /// User Id.
+        /// User Id. Must be the user the assignment already belongs to: an assignment cannot be moved to
+        /// another user.
         /// </summary>
         public String userId { get; set; }
 

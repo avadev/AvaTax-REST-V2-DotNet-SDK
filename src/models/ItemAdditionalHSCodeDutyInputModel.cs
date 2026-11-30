@@ -25,25 +25,25 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// The unique ID of the item.
         /// </summary>
-        public Int64? itemId { get; set; }
+        public Int64 itemId { get; set; }
 
         /// <summary>
         /// The unique ID of the company.
         /// </summary>
-        public Int32? companyId { get; set; }
+        public Int32 companyId { get; set; }
 
         /// <summary>
-        /// The country of import.
+        /// The country of import (ISO 3166-1 alpha-2).
         /// </summary>
         public String countryOfImport { get; set; }
 
         /// <summary>
-        /// The country of export.
+        /// The country of export (ISO 3166-1 alpha-2).
         /// </summary>
         public String countryOfExport { get; set; }
 
         /// <summary>
-        /// The country of origin.
+        /// The country of origin (ISO 3166-1 alpha-2).
         /// </summary>
         public String countryOfOrigin { get; set; }
 
@@ -53,12 +53,12 @@ namespace Avalara.AvaTax.RestClient
         public String manufacturerName { get; set; }
 
         /// <summary>
-        /// The country of import.
+        /// The Harmonized System (HS) code, 6 to 12 characters.
         /// </summary>
         public String hscode { get; set; }
 
         /// <summary>
-        /// The country of import.
+        /// Whether this is an additional (as opposed to primary) duty for the item.
         /// </summary>
         public Boolean isAdditionalDuty { get; set; }
 

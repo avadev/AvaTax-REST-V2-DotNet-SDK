@@ -23,7 +23,9 @@ namespace Avalara.AvaTax.RestClient
     public class SecurityRoleAssignment
     {
         /// <summary>
-        /// Assignment identifier (dbo.UserRoleMatrix.UserRoleMatrixId).
+        /// Assignment identifier (dbo.UserRoleMatrix.UserRoleMatrixId). Null when a system role was
+        /// assigned: a system role is written to the user record and creates no assignment row, so there
+        /// is nothing for the retrieve, update and delete routes to address.
         /// </summary>
         public String userRoleMatrixId { get; set; }
 
@@ -33,8 +35,8 @@ namespace Avalara.AvaTax.RestClient
         public String userId { get; set; }
 
         /// <summary>
-        /// Security Role Id - a CustomSecurityRole id (GUID) belonging to this account.
-        /// System SecurityRole ids are not supported here as of now.
+        /// Security Role Id - a CustomSecurityRole id (GUID) belonging to this account, or the name of
+        /// the system SecurityRole (for example `AccountAdmin`) when a system role was assigned.
         /// </summary>
         public String securityRoleId { get; set; }
 

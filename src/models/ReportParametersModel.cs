@@ -196,6 +196,30 @@ namespace Avalara.AvaTax.RestClient
         public Boolean? isLineLevelTaxbreakdown { get; set; }
 
         /// <summary>
+        /// If true, shows document level parameter bag fields.
+        /// If false, hides document level parameter bag fields.
+        /// Only honored for DocumentLineDetailAllTaxes reports.
+        /// Defaults to false if not specified.
+        /// </summary>
+        public Boolean? isDocParameterBag { get; set; }
+
+        /// <summary>
+        /// If true, shows document line level parameter bag fields.
+        /// If false, hides document line level parameter bag fields.
+        /// Only honored for DocumentLineDetailAllTaxes reports.
+        /// Defaults to false if not specified.
+        /// </summary>
+        public Boolean? isDLParameterBag { get; set; }
+
+        /// <summary>
+        /// If true, excludes expanded data fields from the report.
+        /// If false, includes expanded data fields in the report.
+        /// Only honored for DocumentLineDetailAllTaxes reports.
+        /// Defaults to false if not specified.
+        /// </summary>
+        public Boolean? excludeExpandedDataFields { get; set; }
+
+        /// <summary>
         /// Sets the ImportId for Accounts Payable reports.
         /// Defaults to an empty string if not specified.
         /// </summary>
@@ -232,6 +256,12 @@ namespace Avalara.AvaTax.RestClient
         /// List of company IDs included in the report.
         /// </summary>
         public List<Int32> companyIds { get; set; }
+
+        /// <summary>
+        /// Only set for the SVR export (reportSource = SVREXPORT).
+        /// If true, the requested window was re-exported even if it had already been exported.
+        /// </summary>
+        public Boolean? isOverwrite { get; set; }
 
 
         /// <summary>
