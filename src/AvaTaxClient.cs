@@ -317,7 +317,7 @@ namespace Avalara.AvaTax.RestClient
                 }
                 catch (Exception ex)
                 {
-                    if ((ex is AvaTaxServerError) || (ex is HttpRequestException))
+                    if ((ex is AvaTaxServerError) || (ex is HttpRequestException) || (ex is TaskCanceledException))
                     {
                         if (retryCount == _userConfiguration.MaxRetryAttempts)
                         {
@@ -534,7 +534,7 @@ namespace Avalara.AvaTax.RestClient
                 }
                 catch (Exception ex)
                 {
-                    if ((ex is AvaTaxServerError) || (ex is HttpRequestException))
+                    if ((ex is AvaTaxServerError) || (ex is HttpRequestException) || (ex is TaskCanceledException))
                     {
                         if (retryCount == _userConfiguration.MaxRetryAttempts)
                         {
