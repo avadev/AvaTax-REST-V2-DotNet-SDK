@@ -7,6 +7,10 @@ on:
 jobs:
   buildandpublish:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      # Required for NuGet trusted publishing (OIDC token exchange)
+      id-token: write
     steps:
     - name: Checkout
       uses: actions/checkout@v3
@@ -49,7 +53,13 @@ jobs:
     - name: Install Nuget
       uses: nuget/setup-nuget@v1
       with:
-        nuget-api-key: ${{ secrets.NUGET_API_KEY }}
         nuget-version: 'latest'
+    # Trusted publishing: exchange the GitHub OIDC token for a short-lived
+    # (1 hour) nuget.org API key. Runs right before the push so the key is fresh.
+    - name: NuGet login (OIDC)
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ secrets.NUGET_USER }}
     - name: Publish Package to Nuget
-      run: nuget push **\*.nupkg -Source 'https://api.nuget.org/v3/index.json'
+      run: nuget push **\*.nupkg -Source 'https://api.nuget.org/v3/index.json' -ApiKey ${{ steps.login.outputs.NUGET_API_KEY }}
