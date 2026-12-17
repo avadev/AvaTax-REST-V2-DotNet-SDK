@@ -77,6 +77,14 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         public Boolean? isDraft { get; set; }
 
+        /// <summary>
+        /// The ID of the rule group this rule runs in. Rule groups order how rules execute.
+        /// On create, `null` or `0` places the rule in the default group. On update, `null` keeps the rule's current group
+        /// and `0` moves it to the default group. Custom taxes always run in the default group.
+        /// Any other value must be an existing group of the company, otherwise the request is rejected.
+        /// </summary>
+        public Int32? ruleGroupId { get; set; }
+
 
         /// <summary>
         /// Convert this object to a JSON string of itself

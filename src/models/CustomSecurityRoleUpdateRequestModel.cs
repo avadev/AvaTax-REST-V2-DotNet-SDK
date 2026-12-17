@@ -33,7 +33,15 @@ namespace Avalara.AvaTax.RestClient
         public String description { get; set; }
 
         /// <summary>
-        /// List of permissions for this custom security role
+        /// IDs of the permission category options this custom security role uses. The role's permissions are the
+        /// permissions of these options, as they are now and as they change. Omit to keep the current options; an empty list removes them all.
+        /// </summary>
+        public List<String> permissionCategoryOptionIds { get; set; }
+
+        /// <summary>
+        /// No longer supported: send Avalara.AvaTax.AccountServices.Models.v2.CustomSecurityRoleUpdateRequestModel.PermissionCategoryOptionIds instead. A request that has this
+        /// field is rejected. It is only here so the request can be told what to send instead of the field being
+        /// ignored without a word.
         /// </summary>
         public List<CustomSecurityRolePermissionModel> permissions { get; set; }
 

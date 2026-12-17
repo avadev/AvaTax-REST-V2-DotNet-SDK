@@ -17,7 +17,7 @@ using System.Threading.Tasks;
  * @author     Sachin Baijal <sachin.baijal@avalara.com>
  * @copyright  2004-2023 Avalara, Inc.
  * @license    https://www.apache.org/licenses/LICENSE-2.0
- * @version    26.11.1
+ * @version    26.12.1
  * @link       https://github.com/avadev/AvaTax-REST-V2-DotNet-SDK
  */
 
@@ -28,7 +28,7 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// Returns the version number of the API used to generate this class
         /// </summary>
-        public static string API_VERSION { get { return "26.11.1"; } }
+        public static string API_VERSION { get { return "26.12.1"; } }
 
 #region Methods
 
@@ -498,6 +498,25 @@ namespace Avalara.AvaTax.RestClient
 
 
         /// <summary>
+        /// Delete an AP config setting rule
+        /// </summary>
+        /// <remarks>
+        /// Deletes one AP config setting rule (one country and one tolerance type) with the specified ruleId that belongs to the company.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyid">The ID of the company that owns this AP config setting rule</param>
+        /// <param name="ruleid">The rule id of the AP config setting, as returned by GET or POST</param>
+        public TaxProfileErrorResponseModel DeleteAPConfigSetting(Int32 companyid, Int64 ruleid)
+        {
+            var path = new AvaTaxPath("/api/v2/companies/{companyid}/apconfigsetting/{ruleid}");
+            path.ApplyField("companyid", companyid);
+            path.ApplyField("ruleid", ruleid);
+            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
+            return RestCall<TaxProfileErrorResponseModel>("DELETE", path, null);
+        }
+
+
+        /// <summary>
         /// Retrieve rule for this company
         /// </summary>
         /// <remarks>
@@ -505,7 +524,7 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyid">The ID of the company that defined this rule</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode</param>
         /// <param name="include">A comma separated list of additional data to retrieve.</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
@@ -531,7 +550,7 @@ namespace Avalara.AvaTax.RestClient
         /// 
         /// </remarks>
         /// Swagger Name: AvaTaxClient
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode</param>
         /// <param name="include">A comma separated list of additional data to retrieve.</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
@@ -4526,7 +4545,7 @@ namespace Avalara.AvaTax.RestClient
         ///  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
         /// - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
         /// - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-        ///  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+        ///  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
         /// - `TaxRule*` action nodes define how the tax is to be adjusted.
         ///  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
         ///  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -4563,7 +4582,8 @@ namespace Avalara.AvaTax.RestClient
         /// Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
         /// rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
         /// of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-        /// A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+        /// A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+        /// the steps each node may be scheduled in. Rules execute in the following stages:
         /// - `OnRequest`: On the API request values, before document validation.
         /// - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
         /// - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -4989,7 +5009,7 @@ namespace Avalara.AvaTax.RestClient
         ///  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
         /// - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
         /// - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-        ///  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+        ///  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
         /// - `TaxRule*` action nodes define how the tax is to be adjusted.
         ///  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
         ///  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -5026,7 +5046,8 @@ namespace Avalara.AvaTax.RestClient
         /// Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
         /// rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
         /// of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-        /// A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+        /// A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+        /// the steps each node may be scheduled in. Rules execute in the following stages:
         /// - `OnRequest`: On the API request values, before document validation.
         /// - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
         /// - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -5083,6 +5104,10 @@ namespace Avalara.AvaTax.RestClient
         ///  
         /// Validation messages may reference a specific node in their `refersTo` field.
         /// If this field is empty, the message is rule-wide.
+        ///  
+        /// The `nodes` list describes the scheduling options of each condition and action node, to help choose
+        /// a node's `run` policy when the default is not suitable and diagnose scheduling constraints. Refer to
+        /// the `CustomRuleValidationNodeModel` for more information.
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company to validate the rule for.</param>
@@ -5587,6 +5612,11 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Returns a list of ISO 3166 country codes based on the scope filter.
+        /// Each country includes its current ISO 4217 reporting currency code when an active
+        /// reporting-currency mapping exists. The currency does not require `$include` and
+        /// may be omitted when no mapping exists. Use `$include=exchangeRateProvider` to
+        /// include its assigned system-default exchange rate provider and frequency.
+        ///  
         /// This API is intended to be useful when presenting a dropdown box in your website to allow customers to select a country for
         /// a shipping address.
         ///  
@@ -5595,12 +5625,13 @@ namespace Avalara.AvaTax.RestClient
         /// - All (default): Return all ISO 3166 countries
         /// </remarks>
         /// Swagger Name: AvaTaxClient
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, isEuropeanUnion, localizedNames, addressesRequireRegion</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, currencyCode, exchangeRateProvider, isEuropeanUnion, localizedNames, addressesRequireRegion</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
         /// <param name="scope">Optional query parameter to filter by Custom or All countries (default: All)</param>
-        public FetchResult<IsoCountryModel> ListCountries(String filter, Int32? top, Int32? skip, String orderBy, ContentScope? scope)
+        /// <param name="include">Use `exchangeRateProvider` to include the assigned system-default provider and frequency.</param>
+        public FetchResult<IsoCountryModel> ListCountries(String filter, Int32? top, Int32? skip, String orderBy, ContentScope? scope, String include)
         {
             var path = new AvaTaxPath("/api/v2/definitions/countries");
             path.AddQuery("$filter", filter);
@@ -5608,6 +5639,7 @@ namespace Avalara.AvaTax.RestClient
             path.AddQuery("$skip", skip);
             path.AddQuery("$orderBy", orderBy);
             path.AddQuery("$scope", scope);
+            path.AddQuery("$include", include);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<FetchResult<IsoCountryModel>>("GET", path, null);
         }
@@ -6775,26 +6807,6 @@ namespace Avalara.AvaTax.RestClient
             path.AddQuery("$include", include);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<FetchResult<ParameterUsageModel>>("GET", path, null);
-        }
-
-
-        /// <summary>
-        /// Retrieve the full list of Avalara-supported permissions
-        /// </summary>
-        /// <remarks>
-        /// Returns the full list of Avalara-supported permission types.
-        /// This API is intended to be useful to identify the capabilities of a particular user logon.
-        /// </remarks>
-        /// Swagger Name: AvaTaxClient
-        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
-        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
-        public FetchResult<String> ListPermissions(Int32? top, Int32? skip)
-        {
-            var path = new AvaTaxPath("/api/v2/definitions/permissions");
-            path.AddQuery("$top", top);
-            path.AddQuery("$skip", skip);
-            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
-            return RestCall<FetchResult<String>>("GET", path, null);
         }
 
 
@@ -8806,6 +8818,46 @@ namespace Avalara.AvaTax.RestClient
 
 
         /// <summary>
+        /// Bulk update items.
+        /// </summary>
+        /// <remarks>
+        /// Partially updates up to 1,000 existing items per call. The call is synchronous and supports partial success; each item is processed independently. It never creates items and never renames an item.
+        ///  
+        /// Each item is identified by `itemId` or `itemCode`; one of them is required, and callers may use either. Only these item fields can be updated: `description`, `taxCode` (or `taxCodeId`), `itemType`, `itemGroup`, `category`, `source` and `sourceEntityId`. At least one of them is required per item; an item with identity only (status only) is a failed row (`ValueRequiredError`). Omitted, null or empty fields are left unchanged, so a field cannot be cleared. Any other field in an item object (for example `classifications`, `parameters`, `customParameters`, `properties` or an unknown field) is ignored. Setting `taxCode` also keeps the Avalara-system classification of the item in step, as UpdateItem does. The tax code can be sent as `taxCode` or `taxCodeId`; when both are sent they must name the same tax code, or the item fails (`EntityNotFoundError`).
+        ///  
+        /// Items are looked up within `companyId` only. When both `itemId` and `itemCode` are sent the lookup is by `itemId` and `itemCode` must match the stored code. An item that resolves to the same item as an earlier entry in the request fails.
+        ///  
+        /// Recommendation status is never a body field. It is set only by the `isRecommendationSelected` and `isRecommendationRejected` query parameters, which apply to every item in the call; both true returns 400. Either flag needs a tax code in the item (`taxCode` or `taxCodeId`), as in UpdateItem; a tax code already stored on the item is not enough. Rejected needs the current status to be `RecommendationsAvailable`. A request for the status the item already has is a no-op success, with or without a tax code in the item: no status write and no failed row, and the other fields are still saved.
+        ///  
+        /// A failing item becomes a row in `failed[]`, the rest of the batch proceeds, and the call still returns 200. A failed row carries `itemId` and `itemCode` where known. Items that were updated or had nothing to change are successes and are not listed. Checks per item, in order: (1) `itemId` or `itemCode` present; (2) the item exists; (3) the item is not repeated earlier in the request; (4) at least one field to update besides `itemId` / `itemCode`; (5) field validation (lengths, tax code or tax code ID valid for the company, and the two matching when both are sent); (6) Rejected only: current status is `RecommendationsAvailable`; (7) with a flag set, the item carries `taxCode` or `taxCodeId`.
+        ///  
+        /// If the tax code changes and the status was `RecommendationsAvailable` with no flag set, the status becomes `RecommendationsUnverified`.
+        ///  
+        /// If the call returns 500 or times out, some items may already be saved. It is safe to send the same request again: unchanged values change nothing and a repeated status is a no-op.
+        ///  
+        /// No latency is guaranteed. Processing time grows with the number of items, so set the client timeout to match the batch size, and send smaller batches when in doubt.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+        /// </remarks>
+        /// Swagger Name: AvaTaxClient
+        /// <param name="companyId">The ID of the company that owns these items.</param>
+        /// <param name="isRecommendationSelected">If true, sets the recommendation status to `RecommendationsSelected` on every item. Needs `taxCode` or `taxCodeId` in the item; a tax code already stored on the item is not enough. A no-op for an item already in that status, which needs no tax code in the item. Cannot be combined with `isRecommendationRejected`.</param>
+        /// <param name="isRecommendationRejected">If true, sets the recommendation status to `RecommendationsRejected` on every item. Needs `taxCode` or `taxCodeId` in the item and current status `RecommendationsAvailable`; an item already `RecommendationsRejected` is a no-op, which needs no tax code in the item. Cannot be combined with `isRecommendationSelected`.</param>
+        /// <param name="model">The items to update.</param>
+        public ItemBulkUpdateOutputModel BulkUpdateItems(Int32 companyId, Boolean? isRecommendationSelected, Boolean? isRecommendationRejected, ItemBulkUpdateInputModel model)
+        {
+            var path = new AvaTaxPath("/api/v2/companies/{companyId}/items");
+            path.ApplyField("companyId", companyId);
+            path.AddQuery("isRecommendationSelected", isRecommendationSelected);
+            path.AddQuery("isRecommendationRejected", isRecommendationRejected);
+            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
+            return RestCall<ItemBulkUpdateOutputModel>("PATCH", path, model);
+        }
+
+
+        /// <summary>
         /// Bulk upload items from a product catalog
         /// </summary>
         /// <remarks>
@@ -8834,15 +8886,15 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyId">The ID of the company that owns this items.</param>
         /// <param name="x_Avalara_Batch_Id">Optional. The `X-Avalara-Batch-Id` header (for example: `batchv2-98421`). Ties chunks of one source file together; consumed by downstream services.</param>
         /// <param name="x_Avalara_Is_Last_Chunk">Optional. The `X-Avalara-Is-Last-Chunk` header. Accepts the string values `true` or `false`. Marks the final chunk of a file; consumed by downstream services.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`.</param>
         /// <param name="model">The items you wish to upload.</param>
-        public ItemBulkUploadOutputModel BulkUploadItems(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, String x_Avalara_Tax_Mode, ItemBulkUploadInputModel model)
+        public ItemBulkUploadOutputModel BulkUploadItems(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, ThinkingMode? thinkingMode, ItemBulkUploadInputModel model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/items/upload");
             path.ApplyField("companyId", companyId);
             WithCustomHeader("x-Avalara-Batch-Id", x_Avalara_Batch_Id);
             WithCustomHeader("x-Avalara-Is-Last-Chunk", x_Avalara_Is_Last_Chunk);
-            WithCustomHeader("x-Avalara-Tax-Mode", x_Avalara_Tax_Mode);
+            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<ItemBulkUploadOutputModel>("POST", path, model);
         }
@@ -8994,14 +9046,14 @@ namespace Avalara.AvaTax.RestClient
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company that owns this item.</param>
         /// <param name="processRecommendationsSynchronously">If true then Indix api will be called synchronously to get tax code recommendations.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`.</param>
         /// <param name="model">The item you wish to create.</param>
-        public List<ItemModel> CreateItems(Int32 companyId, Boolean? processRecommendationsSynchronously, String x_Avalara_Tax_Mode, List<ItemModel> model)
+        public List<ItemModel> CreateItems(Int32 companyId, Boolean? processRecommendationsSynchronously, ThinkingMode? thinkingMode, List<ItemModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/items");
             path.ApplyField("companyId", companyId);
             path.AddQuery("processRecommendationsSynchronously", processRecommendationsSynchronously);
-            WithCustomHeader("x-Avalara-Tax-Mode", x_Avalara_Tax_Mode);
+            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<List<ItemModel>>("POST", path, model);
         }
@@ -9041,9 +9093,6 @@ namespace Avalara.AvaTax.RestClient
         /// The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
         /// Recommendations (and data quality) are returned from that endpoint, not from this response.
         ///  
-        /// The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
-        /// A batch created with `thinkingMode=high` can contain only one item.
-        ///  
         /// The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
         ///  
         /// The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
@@ -9056,13 +9105,11 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
-        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
         /// <param name="model">Array of items to process (maximum 2,000).</param>
-        public List<TaxcodeBatchOutputModel> CreateTaxcodeBatch(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model)
+        public List<TaxcodeBatchOutputModel> CreateTaxcodeBatch(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/taxcode-recommendations/batches");
             path.ApplyField("companyId", companyId);
-            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<List<TaxcodeBatchOutputModel>>("POST", path, model);
         }
@@ -9804,8 +9851,6 @@ namespace Avalara.AvaTax.RestClient
         /// For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
         ///  
         /// The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
-        ///  
-        /// The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
         /// 
         /// ### Security Policies
         /// 
@@ -9813,13 +9858,11 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
         /// Swagger Name: AvaTaxClient
         /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
-        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
         /// <param name="model">Array of items for which to get tax code recommendations (maximum 50).</param>
-        public List<ItemTaxcodeRecommendationBatchesOutputModel> GetSyncTaxCodeRecommendations(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model)
+        public List<ItemTaxcodeRecommendationBatchesOutputModel> GetSyncTaxCodeRecommendations(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/$taxcode-recommendations");
             path.ApplyField("companyId", companyId);
-            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID, API_VERSION);
             return RestCall<List<ItemTaxcodeRecommendationBatchesOutputModel>>("POST", path, model);
         }
@@ -13390,6 +13433,7 @@ namespace Avalara.AvaTax.RestClient
         /// The following `reportType` values are supported:
         /// * `audit` - Exports audit records for configuration changes. Requires `reportSubType` to specify the table name.
         /// * `audittransactionlogs` - Exports transaction audit logs.
+        /// * `auditbatchtransactionlogs` - Exports batch creation audit logs, including the user who created each batch.
         ///  
         /// When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
         /// `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,
@@ -17499,6 +17543,26 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Delete an AP config setting rule;
+        /// </summary>
+        /// <remarks>
+        /// Deletes one AP config setting rule (one country and one tolerance type) with the specified ruleId that belongs to the company.;
+        /// </remarks>
+		
+        /// <param name="companyid">The ID of the company that owns this AP config setting rule</param>
+        /// <param name="ruleid">The rule id of the AP config setting, as returned by GET or POST</param>
+        public async Task<TaxProfileErrorResponseModel> DeleteAPConfigSettingAsync(Int32 companyid, Int64 ruleid)
+        {
+            var path = new AvaTaxPath("/api/v2/companies/{companyid}/apconfigsetting/{ruleid}");
+            path.ApplyField("companyid", companyid);
+            path.ApplyField("ruleid", ruleid);
+            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
+            return await RestCallAsync<TaxProfileErrorResponseModel>("DELETE", path, null).ConfigureAwait(false);
+        }
+
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Retrieve rule for this company;
         /// </summary>
         /// <remarks>
@@ -17506,7 +17570,7 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
 		
         /// <param name="companyid">The ID of the company that defined this rule</param>
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode</param>
         /// <param name="include">A comma separated list of additional data to retrieve.</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
@@ -17533,7 +17597,7 @@ namespace Avalara.AvaTax.RestClient
         /// ;
         /// </remarks>
 		
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode</param>
         /// <param name="include">A comma separated list of additional data to retrieve.</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
@@ -21647,7 +21711,7 @@ namespace Avalara.AvaTax.RestClient
         ///  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
         /// - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
         /// - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-        ///  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+        ///  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
         /// - `TaxRule*` action nodes define how the tax is to be adjusted.
         ///  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
         ///  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -21684,7 +21748,8 @@ namespace Avalara.AvaTax.RestClient
         /// Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
         /// rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
         /// of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-        /// A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+        /// A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+        /// the steps each node may be scheduled in. Rules execute in the following stages:
         /// - `OnRequest`: On the API request values, before document validation.
         /// - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
         /// - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -22119,7 +22184,7 @@ namespace Avalara.AvaTax.RestClient
         ///  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
         /// - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
         /// - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-        ///  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+        ///  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
         /// - `TaxRule*` action nodes define how the tax is to be adjusted.
         ///  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
         ///  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -22156,7 +22221,8 @@ namespace Avalara.AvaTax.RestClient
         /// Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
         /// rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
         /// of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-        /// A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+        /// A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+        /// the steps each node may be scheduled in. Rules execute in the following stages:
         /// - `OnRequest`: On the API request values, before document validation.
         /// - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
         /// - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -22213,7 +22279,11 @@ namespace Avalara.AvaTax.RestClient
         /// - Requirements verification for nodes with prerequisites
         ///  
         /// Validation messages may reference a specific node in their `refersTo` field.
-        /// If this field is empty, the message is rule-wide.;
+        /// If this field is empty, the message is rule-wide.
+        ///  
+        /// The `nodes` list describes the scheduling options of each condition and action node, to help choose
+        /// a node's `run` policy when the default is not suitable and diagnose scheduling constraints. Refer to
+        /// the `CustomRuleValidationNodeModel` for more information.;
         /// </remarks>
 		
         /// <param name="companyId">The ID of the company to validate the rule for.</param>
@@ -22737,6 +22807,11 @@ namespace Avalara.AvaTax.RestClient
         /// </summary>
         /// <remarks>
         /// Returns a list of ISO 3166 country codes based on the scope filter.
+        /// Each country includes its current ISO 4217 reporting currency code when an active
+        /// reporting-currency mapping exists. The currency does not require `$include` and
+        /// may be omitted when no mapping exists. Use `$include=exchangeRateProvider` to
+        /// include its assigned system-default exchange rate provider and frequency.
+        ///  
         /// This API is intended to be useful when presenting a dropdown box in your website to allow customers to select a country for
         /// a shipping address.
         ///  
@@ -22745,12 +22820,13 @@ namespace Avalara.AvaTax.RestClient
         /// - All (default): Return all ISO 3166 countries;
         /// </remarks>
 		
-        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, isEuropeanUnion, localizedNames, addressesRequireRegion</param>
+        /// <param name="filter">A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, currencyCode, exchangeRateProvider, isEuropeanUnion, localizedNames, addressesRequireRegion</param>
         /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
         /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
         /// <param name="orderBy">A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.</param>
         /// <param name="scope">Optional query parameter to filter by Custom or All countries (default: All)</param>
-        public async Task<FetchResult<IsoCountryModel>> ListCountriesAsync(String filter, Int32? top, Int32? skip, String orderBy, ContentScope? scope)
+        /// <param name="include">Use `exchangeRateProvider` to include the assigned system-default provider and frequency.</param>
+        public async Task<FetchResult<IsoCountryModel>> ListCountriesAsync(String filter, Int32? top, Int32? skip, String orderBy, ContentScope? scope, String include)
         {
             var path = new AvaTaxPath("/api/v2/definitions/countries");
             path.AddQuery("$filter", filter);
@@ -22758,6 +22834,7 @@ namespace Avalara.AvaTax.RestClient
             path.AddQuery("$skip", skip);
             path.AddQuery("$orderBy", orderBy);
             path.AddQuery("$scope", scope);
+            path.AddQuery("$include", include);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<FetchResult<IsoCountryModel>>("GET", path, null).ConfigureAwait(false);
         }
@@ -23965,27 +24042,6 @@ namespace Avalara.AvaTax.RestClient
             path.AddQuery("$include", include);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<FetchResult<ParameterUsageModel>>("GET", path, null).ConfigureAwait(false);
-        }
-
-
-        /// Swagger Name: AvaTaxClient
-        /// <summary>
-        /// Retrieve the full list of Avalara-supported permissions;
-        /// </summary>
-        /// <remarks>
-        /// Returns the full list of Avalara-supported permission types.
-        /// This API is intended to be useful to identify the capabilities of a particular user logon.;
-        /// </remarks>
-		
-        /// <param name="top">If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.</param>
-        /// <param name="skip">If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.</param>
-        public async Task<FetchResult<String>> ListPermissionsAsync(Int32? top, Int32? skip)
-        {
-            var path = new AvaTaxPath("/api/v2/definitions/permissions");
-            path.AddQuery("$top", top);
-            path.AddQuery("$skip", skip);
-            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
-            return await RestCallAsync<FetchResult<String>>("GET", path, null).ConfigureAwait(false);
         }
 
 
@@ -26074,6 +26130,47 @@ namespace Avalara.AvaTax.RestClient
 
         /// Swagger Name: AvaTaxClient
         /// <summary>
+        /// Bulk update items.;
+        /// </summary>
+        /// <remarks>
+        /// Partially updates up to 1,000 existing items per call. The call is synchronous and supports partial success; each item is processed independently. It never creates items and never renames an item.
+        ///  
+        /// Each item is identified by `itemId` or `itemCode`; one of them is required, and callers may use either. Only these item fields can be updated: `description`, `taxCode` (or `taxCodeId`), `itemType`, `itemGroup`, `category`, `source` and `sourceEntityId`. At least one of them is required per item; an item with identity only (status only) is a failed row (`ValueRequiredError`). Omitted, null or empty fields are left unchanged, so a field cannot be cleared. Any other field in an item object (for example `classifications`, `parameters`, `customParameters`, `properties` or an unknown field) is ignored. Setting `taxCode` also keeps the Avalara-system classification of the item in step, as UpdateItem does. The tax code can be sent as `taxCode` or `taxCodeId`; when both are sent they must name the same tax code, or the item fails (`EntityNotFoundError`).
+        ///  
+        /// Items are looked up within `companyId` only. When both `itemId` and `itemCode` are sent the lookup is by `itemId` and `itemCode` must match the stored code. An item that resolves to the same item as an earlier entry in the request fails.
+        ///  
+        /// Recommendation status is never a body field. It is set only by the `isRecommendationSelected` and `isRecommendationRejected` query parameters, which apply to every item in the call; both true returns 400. Either flag needs a tax code in the item (`taxCode` or `taxCodeId`), as in UpdateItem; a tax code already stored on the item is not enough. Rejected needs the current status to be `RecommendationsAvailable`. A request for the status the item already has is a no-op success, with or without a tax code in the item: no status write and no failed row, and the other fields are still saved.
+        ///  
+        /// A failing item becomes a row in `failed[]`, the rest of the batch proceeds, and the call still returns 200. A failed row carries `itemId` and `itemCode` where known. Items that were updated or had nothing to change are successes and are not listed. Checks per item, in order: (1) `itemId` or `itemCode` present; (2) the item exists; (3) the item is not repeated earlier in the request; (4) at least one field to update besides `itemId` / `itemCode`; (5) field validation (lengths, tax code or tax code ID valid for the company, and the two matching when both are sent); (6) Rejected only: current status is `RecommendationsAvailable`; (7) with a flag set, the item carries `taxCode` or `taxCodeId`.
+        ///  
+        /// If the tax code changes and the status was `RecommendationsAvailable` with no flag set, the status becomes `RecommendationsUnverified`.
+        ///  
+        /// If the call returns 500 or times out, some items may already be saved. It is safe to send the same request again: unchanged values change nothing and a repeated status is a no-op.
+        ///  
+        /// No latency is guaranteed. Processing time grows with the number of items, so set the client timeout to match the batch size, and send smaller batches when in doubt.
+        /// 
+        /// ### Security Policies
+        /// 
+        /// * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.;
+        /// </remarks>
+		
+        /// <param name="companyId">The ID of the company that owns these items.</param>
+        /// <param name="isRecommendationSelected">If true, sets the recommendation status to `RecommendationsSelected` on every item. Needs `taxCode` or `taxCodeId` in the item; a tax code already stored on the item is not enough. A no-op for an item already in that status, which needs no tax code in the item. Cannot be combined with `isRecommendationRejected`.</param>
+        /// <param name="isRecommendationRejected">If true, sets the recommendation status to `RecommendationsRejected` on every item. Needs `taxCode` or `taxCodeId` in the item and current status `RecommendationsAvailable`; an item already `RecommendationsRejected` is a no-op, which needs no tax code in the item. Cannot be combined with `isRecommendationSelected`.</param>
+        /// <param name="model">The items to update.</param>
+        public async Task<ItemBulkUpdateOutputModel> BulkUpdateItemsAsync(Int32 companyId, Boolean? isRecommendationSelected, Boolean? isRecommendationRejected, ItemBulkUpdateInputModel model)
+        {
+            var path = new AvaTaxPath("/api/v2/companies/{companyId}/items");
+            path.ApplyField("companyId", companyId);
+            path.AddQuery("isRecommendationSelected", isRecommendationSelected);
+            path.AddQuery("isRecommendationRejected", isRecommendationRejected);
+            _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
+            return await RestCallAsync<ItemBulkUpdateOutputModel>("PATCH", path, model).ConfigureAwait(false);
+        }
+
+
+        /// Swagger Name: AvaTaxClient
+        /// <summary>
         /// Bulk upload items from a product catalog;
         /// </summary>
         /// <remarks>
@@ -26102,15 +26199,15 @@ namespace Avalara.AvaTax.RestClient
         /// <param name="companyId">The ID of the company that owns this items.</param>
         /// <param name="x_Avalara_Batch_Id">Optional. The `X-Avalara-Batch-Id` header (for example: `batchv2-98421`). Ties chunks of one source file together; consumed by downstream services.</param>
         /// <param name="x_Avalara_Is_Last_Chunk">Optional. The `X-Avalara-Is-Last-Chunk` header. Accepts the string values `true` or `false`. Marks the final chunk of a file; consumed by downstream services.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`.</param>
         /// <param name="model">The items you wish to upload.</param>
-        public async Task<ItemBulkUploadOutputModel> BulkUploadItemsAsync(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, String x_Avalara_Tax_Mode, ItemBulkUploadInputModel model)
+        public async Task<ItemBulkUploadOutputModel> BulkUploadItemsAsync(Int32 companyId, String x_Avalara_Batch_Id, String x_Avalara_Is_Last_Chunk, ThinkingMode? thinkingMode, ItemBulkUploadInputModel model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/items/upload");
             path.ApplyField("companyId", companyId);
             WithCustomHeader("x-Avalara-Batch-Id", x_Avalara_Batch_Id);
             WithCustomHeader("x-Avalara-Is-Last-Chunk", x_Avalara_Is_Last_Chunk);
-            WithCustomHeader("x-Avalara-Tax-Mode", x_Avalara_Tax_Mode);
+            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<ItemBulkUploadOutputModel>("POST", path, model).ConfigureAwait(false);
         }
@@ -26267,14 +26364,14 @@ namespace Avalara.AvaTax.RestClient
 		
         /// <param name="companyId">The ID of the company that owns this item.</param>
         /// <param name="processRecommendationsSynchronously">If true then Indix api will be called synchronously to get tax code recommendations.</param>
-        /// <param name="x_Avalara_Tax_Mode">Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.</param>
+        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`.</param>
         /// <param name="model">The item you wish to create.</param>
-        public async Task<List<ItemModel>> CreateItemsAsync(Int32 companyId, Boolean? processRecommendationsSynchronously, String x_Avalara_Tax_Mode, List<ItemModel> model)
+        public async Task<List<ItemModel>> CreateItemsAsync(Int32 companyId, Boolean? processRecommendationsSynchronously, ThinkingMode? thinkingMode, List<ItemModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/items");
             path.ApplyField("companyId", companyId);
             path.AddQuery("processRecommendationsSynchronously", processRecommendationsSynchronously);
-            WithCustomHeader("x-Avalara-Tax-Mode", x_Avalara_Tax_Mode);
+            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<List<ItemModel>>("POST", path, model).ConfigureAwait(false);
         }
@@ -26316,9 +26413,6 @@ namespace Avalara.AvaTax.RestClient
         /// The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
         /// Recommendations (and data quality) are returned from that endpoint, not from this response.
         ///  
-        /// The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
-        /// A batch created with `thinkingMode=high` can contain only one item.
-        ///  
         /// The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
         ///  
         /// The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
@@ -26331,13 +26425,11 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
 		
         /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
-        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
         /// <param name="model">Array of items to process (maximum 2,000).</param>
-        public async Task<List<TaxcodeBatchOutputModel>> CreateTaxcodeBatchAsync(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model)
+        public async Task<List<TaxcodeBatchOutputModel>> CreateTaxcodeBatchAsync(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/taxcode-recommendations/batches");
             path.ApplyField("companyId", companyId);
-            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<List<TaxcodeBatchOutputModel>>("POST", path, model).ConfigureAwait(false);
         }
@@ -27106,8 +27198,6 @@ namespace Avalara.AvaTax.RestClient
         /// For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
         ///  
         /// The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
-        ///  
-        /// The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
         /// 
         /// ### Security Policies
         /// 
@@ -27115,13 +27205,11 @@ namespace Avalara.AvaTax.RestClient
         /// </remarks>
 		
         /// <param name="companyId">The ID of the company to get tax code recommendations for.</param>
-        /// <param name="thinkingMode">Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.</param>
         /// <param name="model">Array of items for which to get tax code recommendations (maximum 50).</param>
-        public async Task<List<ItemTaxcodeRecommendationBatchesOutputModel>> GetSyncTaxCodeRecommendationsAsync(Int32 companyId, String thinkingMode, List<ItemTaxcodeRecommendationBatchesInputModel> model)
+        public async Task<List<ItemTaxcodeRecommendationBatchesOutputModel>> GetSyncTaxCodeRecommendationsAsync(Int32 companyId, List<ItemTaxcodeRecommendationBatchesInputModel> model)
         {
             var path = new AvaTaxPath("/api/v2/companies/{companyId}/$taxcode-recommendations");
             path.ApplyField("companyId", companyId);
-            path.AddQuery("thinkingMode", thinkingMode);
             _clientHeaders[Constants.AVALARA_CLIENT_HEADER]=string.Format(ClientID , API_VERSION);
             return await RestCallAsync<List<ItemTaxcodeRecommendationBatchesOutputModel>>("POST", path, model).ConfigureAwait(false);
         }
@@ -30800,6 +30888,7 @@ namespace Avalara.AvaTax.RestClient
         /// The following `reportType` values are supported:
         /// * `audit` - Exports audit records for configuration changes. Requires `reportSubType` to specify the table name.
         /// * `audittransactionlogs` - Exports transaction audit logs.
+        /// * `auditbatchtransactionlogs` - Exports batch creation audit logs, including the user who created each batch.
         ///  
         /// When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
         /// `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,

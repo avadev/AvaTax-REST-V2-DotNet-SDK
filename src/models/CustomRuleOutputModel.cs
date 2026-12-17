@@ -83,6 +83,13 @@ namespace Avalara.AvaTax.RestClient
         public Boolean? isDraft { get; set; }
 
         /// <summary>
+        /// The ID of the rule group this rule runs in. Rule groups order how rules execute.
+        /// If `null` or `0`, the rule runs in the default group.
+        /// If the group is later deleted, the rule runs in the default group.
+        /// </summary>
+        public Int32? ruleGroupId { get; set; }
+
+        /// <summary>
         /// Version number of the rule
         /// </summary>
         public Int32? version { get; set; }

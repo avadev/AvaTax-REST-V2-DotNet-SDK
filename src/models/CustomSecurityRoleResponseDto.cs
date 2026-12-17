@@ -44,9 +44,14 @@ namespace Avalara.AvaTax.RestClient
         public String description { get; set; }
 
         /// <summary>
-        /// List of permissions associated with this custom security role
+        /// IDs of the permission category options this custom security role uses
+        /// </summary>
+        public List<String> permissionCategoryOptionIds { get; set; }
+
+        /// <summary>
+        /// Permissions of this custom security role, read-only: the permissions of its options as they are now
         /// NOTE: This property does NOT exist in the database entity (EntityCustomSecurityRole)
-        /// It is populated by joining with the PermissionCustomRoleMatrix table
+        /// It is worked out from the role's options in the PermissionCategoryOptionMatrix table
         /// </summary>
         public List<CustomSecurityRolePermissionDto> permissions { get; set; }
 

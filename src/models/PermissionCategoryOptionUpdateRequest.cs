@@ -35,7 +35,12 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// Arbitrary structured metadata for this option
         /// </summary>
-        public object metaData { get; set; }
+        public object metadata { get; set; }
+
+        /// <summary>
+        /// The display text that describes what this option grants. Omitted leaves it unchanged.
+        /// </summary>
+        public String description { get; set; }
 
         /// <summary>
         /// List of permissions to associate with this option. Omitted or null leaves the option's permissions unchanged;

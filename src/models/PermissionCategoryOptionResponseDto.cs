@@ -24,7 +24,7 @@ namespace Avalara.AvaTax.RestClient
     public class PermissionCategoryOptionResponseDto
     {
         /// <summary>
-        /// The unique identifier for the permission category option (as string for OpenAPI spec)
+        /// The fixed key of the permission category option, such as "transaction_read"
         /// </summary>
         public String permissionCategoryOptionId { get; set; }
 
@@ -41,7 +41,12 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// Arbitrary structured metadata for this option.
         /// </summary>
-        public object metaData { get; set; }
+        public object metadata { get; set; }
+
+        /// <summary>
+        /// The display text that describes what this option grants.
+        /// </summary>
+        public String description { get; set; }
 
         /// <summary>
         /// List of permissions associated with this category option

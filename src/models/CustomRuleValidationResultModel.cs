@@ -19,7 +19,7 @@ namespace Avalara.AvaTax.RestClient
 {
     /// <summary>
     /// Represents the complete validation result for a custom rule, including a summary,
-    /// individual messages, an execution plan, and affected tax rules.
+    /// individual messages, an execution plan, node scheduling options, and affected tax rules.
     /// </summary>
     public class CustomRuleValidationResultModel
     {
@@ -38,6 +38,12 @@ namespace Avalara.AvaTax.RestClient
         /// This can help in understanding how the rule will be processed.
         /// </summary>
         public List<CustomRuleValidationPlanStepModel> executionPlan { get; set; }
+
+        /// <summary>
+        /// The scheduling options of each condition or action node in the rule, which describe
+        /// the steps a node may be scheduled in to guide selection of its `run` policy.
+        /// </summary>
+        public List<CustomRuleValidationNodeModel> nodes { get; set; }
 
         /// <summary>
         /// A list of tax rules that would be generated or affected by this custom rule if it were saved.

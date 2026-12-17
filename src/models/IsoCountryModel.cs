@@ -40,6 +40,16 @@ namespace Avalara.AvaTax.RestClient
         public String name { get; set; }
 
         /// <summary>
+        /// The country's current ISO 4217 reporting currency code.
+        /// </summary>
+        public String currencyCode { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public CountryExchangeRateProviderModel exchangeRateProvider { get; set; }
+
+        /// <summary>
         /// True if this country is a member of the European Union
         /// </summary>
         public Boolean? isEuropeanUnion { get; set; }
