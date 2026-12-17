@@ -63,7 +63,7 @@ namespace Avalara.AvaTax.RestClient
         /// The data quality issues for the input supplied for this item.
         /// Returned for every client and thinking mode whenever data-quality information is available for the item.
         /// </summary>
-        public List<DataQualityIssueModel> dqIssues { get; set; }
+        public List<DqIssueOutputModel> dqIssues { get; set; }
 
         /// <summary>
         /// The timestamp when this recommendation response was generated.

@@ -18,7 +18,7 @@ using Newtonsoft.Json;
 namespace Avalara.AvaTax.RestClient
 {
     /// <summary>
-    /// Request body for the `POST /api/v2/transactions/test` endpoint.
+    /// Request body for the `POST /api/v2/transactions/testrules` endpoint.
     ///  
     /// Wraps a standard `CreateTransactionModel` with test settings used to, for example,
     /// control which rules are evaluated, and an opt-in flag that allows the caller to submit an

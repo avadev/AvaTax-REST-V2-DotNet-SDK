@@ -117,9 +117,15 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// The index order of the rule's execution relative to other rules. Advanced Rules are
         /// numbered first (in their AvaTax-defined execution order), followed by Custom Rules
-        /// (ordered by priority, then effective date, then name). Not applicable to Tax Rules.
+        /// (ordered by rule group, then effective date, then name). Not applicable to Tax Rules.
         /// </summary>
         public Int32? order { get; set; }
+
+        /// <summary>
+        /// The ID of the rule group a Custom Rule runs in, or 0 for the default group. A rule whose group
+        /// was deleted runs in the default group and reports 0. Null for other rule types and for Custom Taxes.
+        /// </summary>
+        public Int32? ruleGroupId { get; set; }
 
         /// <summary>
         /// The execution position of the rule relative to tax calculation ("Before", "After", or "Both").

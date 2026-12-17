@@ -23,6 +23,11 @@ namespace Avalara.AvaTax.RestClient
     public class PermissionCategoryOptionCreateRequest
     {
         /// <summary>
+        /// The fixed key of the new option: a lower case resource, an underscore and an action, such as "transaction_read"
+        /// </summary>
+        public String permissionCategoryOptionId { get; set; }
+
+        /// <summary>
         /// Name of the module this option belongs to
         /// </summary>
         public String categoryName { get; set; }
@@ -35,7 +40,12 @@ namespace Avalara.AvaTax.RestClient
         /// <summary>
         /// Arbitrary structured metadata for this option. Defaults to {} if omitted.
         /// </summary>
-        public object metaData { get; set; }
+        public object metadata { get; set; }
+
+        /// <summary>
+        /// The display text that describes what this option grants
+        /// </summary>
+        public String description { get; set; }
 
         /// <summary>
         /// List of permissions to associate with this option

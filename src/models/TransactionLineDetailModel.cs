@@ -73,6 +73,11 @@ namespace Avalara.AvaTax.RestClient
         public Int32? exemptReasonId { get; set; }
 
         /// <summary>
+        /// The exemption reason that was used to exempt this tax detail.
+        /// </summary>
+        public String exemptionReasonUsed { get; set; }
+
+        /// <summary>
         /// The rule according to which portion of this detail was considered exempt.
         /// </summary>
         public Int32? exemptRuleId { get; set; }
@@ -328,9 +333,14 @@ namespace Avalara.AvaTax.RestClient
         public String vatCode { get; set; }
 
         /// <summary>
-        /// The gross sales (line) amount for this detail in the reporting currency.
+        /// The associated line's gross sales amount in the reporting currency.
         /// </summary>
         public Decimal? reportingLineAmount { get; set; }
+
+        /// <summary>
+        /// The associated line's discount amount in the reporting currency.
+        /// </summary>
+        public Decimal? reportingLineDiscount { get; set; }
 
         /// <summary>
         /// The recoverable VAT amount for this detail in the reporting currency.
@@ -363,6 +373,11 @@ namespace Avalara.AvaTax.RestClient
         /// "Custom" when the customer supplied the rate).
         /// </summary>
         public String exchangeRateProvider { get; set; }
+
+        /// <summary>
+        /// True when a Sales Tax Holiday rule exempted this detail or set its rate. Omitted otherwise; never false.
+        /// </summary>
+        public Boolean? isTaxHolidayApplied { get; set; }
 
         /// <summary>
         /// Custom user-defined fields assigned to this tax detail.

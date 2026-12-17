@@ -1037,6 +1037,11 @@ namespace Avalara.AvaTax.RestClient
         RefundPercentageMissing = 709,
 
         /// <summary>
+        /// 
+        /// </summary>
+        RefundExceedsOriginalAmount = 710,
+
+        /// <summary>
         /// Free API error codes
         /// </summary>
         MustUseCreateTransaction = 800,
@@ -1933,6 +1938,16 @@ namespace Avalara.AvaTax.RestClient
         DuplicateFilingRequest = 2819,
 
         /// <summary>
+        /// A Base Override tax rule on a multi-tax type is only supported where the unit of basis is PerCurrencyUnit
+        /// </summary>
+        BaseOverrideRequiresPerCurrencyUnit = 2820,
+
+        /// <summary>
+        /// The isAllJuris field must be false for a Base Override tax rule on a multi-tax type
+        /// </summary>
+        BaseOverrideAllJurisNotSupported = 2821,
+
+        /// <summary>
         /// Occurs when a Header value is incorrect or invalid in some way
         /// </summary>
         InvalidHTTPHeader = 3000,
@@ -2183,14 +2198,29 @@ namespace Avalara.AvaTax.RestClient
         OperationNotAllowed = 4039,
 
         /// <summary>
-        /// Permission not granted by the user's security role or custom roles
-        /// </summary>
-        CustomRolePermissionRequired = 4040,
-
-        /// <summary>
         /// Permission cannot be granted to a custom security role because the caller does not hold it
         /// </summary>
         CannotGrantCustomRolePermission = 4041,
+
+        /// <summary>
+        /// Permission category option cannot be deleted because custom security roles use it
+        /// </summary>
+        PermissionCategoryOptionInUse = 4042,
+
+        /// <summary>
+        /// Permission category option must grant at least one permission
+        /// </summary>
+        PermissionCategoryOptionRequiresPermission = 4043,
+
+        /// <summary>
+        /// Custom security role cannot be deleted because users are assigned to it
+        /// </summary>
+        CustomRoleInUse = 4044,
+
+        /// <summary>
+        /// A custom security role with this name already exists in the account
+        /// </summary>
+        DuplicateCustomRoleName = 4045,
 
         /// <summary>
         /// Error string from the service unknown

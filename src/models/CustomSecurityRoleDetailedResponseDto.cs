@@ -44,7 +44,13 @@ namespace Avalara.AvaTax.RestClient
         public String accountId { get; set; }
 
         /// <summary>
-        /// List of permissions (permissionId, name, description)
+        /// IDs of the permission category options this custom security role uses
+        /// </summary>
+        public List<String> permissionCategoryOptionIds { get; set; }
+
+        /// <summary>
+        /// Permissions of this custom security role, read-only: the permissions of its options as they are now
+        /// (permissionId, name, description)
         /// </summary>
         public List<CustomSecurityRolePermissionDto> permissions { get; set; }
 
